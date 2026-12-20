@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { VERSION } from './lib/data';
 import { useScrollRestoration } from './lib/useScrollRestoration';
@@ -11,6 +12,28 @@ export default function App() {
   const location = useLocation();
   const navType = useNavigationType();
   useScrollRestoration(location.key, navType);
+
+  // The wide table can make the page scroll horizontally. Expose the horizontal
+  // scroll offset as --sx so the top bar / controls / footer (which are only as
+  // wide as the viewport) can translate along and stay pinned to the viewport.
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      document.documentElement.style.setProperty('--sx', window.scrollX + 'px');
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   return (
     <>

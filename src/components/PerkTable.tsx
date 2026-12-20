@@ -1,13 +1,10 @@
-import { Fragment, useLayoutEffect, useRef } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Fragment } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import type { ClassFilter, Entry, Rank } from '../types';
 import { bestRank, CAT_LABEL, CLASSES, classCoverage, GROUPS, type ClassCoverage } from '../lib/data';
 import { effectText, reqPlain, templateText } from '../lib/format';
 import type { SortMode } from '../lib/filters';
 import Pills from './Pills';
-
-/** Matrix container scroll positions, remembered per history entry (location.key) */
-const scrollPositions = new Map<string, { top: number; left: number }>();
 
 /** Number of rank columns shown on the front page; the rest are behind the "More" column */
 export const RANK_COLS = 10;
@@ -56,18 +53,7 @@ function rankValues(e: Entry, r: Rank): string[] | null {
 }
 
 export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
-  const location = useLocation();
   const navigate = useNavigate();
-  const wrapRef = useRef<HTMLDivElement>(null);
-
-  // Restore table scroll (top + horizontal) when returning to this history entry
-  useLayoutEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return;
-    const pos = scrollPositions.get(location.key);
-    el.scrollTop = pos?.top ?? 0;
-    el.scrollLeft = pos?.left ?? 0;
-  }, [location.key]);
 
   const selected = cf.id !== 'all';
   const hlCol = (ci: number) => selected && (cf.mask & (1 << ci)) !== 0;
@@ -82,14 +68,7 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
   let prevGroup = '';
 
   return (
-    <div
-      className="matrix-wrap"
-      ref={wrapRef}
-      onScroll={ev => {
-        const el = ev.currentTarget;
-        scrollPositions.set(location.key, { top: el.scrollTop, left: el.scrollLeft });
-      }}
-    >
+    <div className="matrix-wrap">
       <table className={'matrix' + (selected ? ' has-sel' : '')}>
         <thead>
           <tr className="h1">

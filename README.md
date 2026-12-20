@@ -33,7 +33,10 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
     the rest.
   Category separator rows appear in panel order. Clicking a row (or its name link) opens the detail page. Filters live in the
   URL so they survive Back/Forward and can be shared: `#/?cls=0&cat=OFFENSIVE&only=1&clvl=19&q=crit` (`cls`: `all` |
-  `g0`..`g5` whole base class | `0`..`30` subclass; `clvl=` empty means "no level"). Table scroll position (vertical and
+  `g0`..`g5` whole base class | `0`..`30` subclass; `clvl=` empty means "no level").
+  The table has no inner vertical scroller: it grows to its full length and scrolls with the page. The two header rows stick
+  below the top bar while scrolling, and the name + description columns stick to the left when the page scrolls horizontally
+  (top bar, filter bar and footer are pinned horizontally via the `--sx` CSS variable). Page scroll position (vertical and
   horizontal) is remembered per history entry.
 - **Detail** (`#/perk/:id`, `#/synergy/:id`) — description, per-rank table (`Rank | Clvl | Classes | Requires | Effect`),
   highlighted "your rank" at the carried `cls`/`clvl` context, trait/GC availability rules, prerequisites (clickable) and
