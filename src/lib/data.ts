@@ -1,0 +1,135 @@
+import raw from '../data/perks.json';
+import type { Category, ClassFilter, ClassGroup, Entry, EntryKind, Rank, ReverseRef, Trait } from '../types';
+
+export const ALL = 0x7fffffff;
+export const VERSION: string = raw.version;
+export const CLASSES: string[] = raw.classes;
+
+export const GROUPS: ClassGroup[] = raw.groups.map(g => ({
+  ...g,
+  bits: g.members.reduce((a, m) => (a | (1 << m)) >>> 0, 0),
+}));
+
+/** Base class -> subclass indices + index of its GROUPS entry */
+export const BASE_GROUPS = [
+  { name: 'Warrior', idx: [0, 1, 2, 3], gi: 0 },
+  { name: 'Archer', idx: [4, 5, 6, 7], gi: 1 },
+  { name: 'Mage', idx: [8, 9, 10, 11, 12, 13], gi: 2 },
+  { name: 'Monk', idx: [14, 15, 16, 17], gi: 3 },
+  { name: 'Rogue', idx: [18, 19, 20, 21, 22], gi: 4 },
+  { name: 'Savage', idx: [23, 24, 25, 26, 27, 28, 29, 30], gi: 5 },
+];
+
+export const CAT_LABEL: Record<Category, string> = {
+  DEFENSIVE: 'Defensive',
+  OFFENSIVE: 'Offensive',
+  UTILITY: 'Utility',
+  SYNERGY: 'Synergy',
+  OTHER: 'Other',
+};
+export const CAT_ORDER: Category[] = ['DEFENSIVE', 'OFFENSIVE', 'UTILITY', 'OTHER'];
+
+interface RawRank {
+  clvl: number;
+  mask: number;
+  perkReq: (string | number)[];
+  spellReq: (string | number)[];
+  s: number;
+  d: number;
+  m: number;
+  v: number;
+  values: number[];
+}
+interface RawEntry {
+  id: string;
+  name: string;
+  desc: string;
+  cat: Category;
+  avail: string;
+  traits: string[];
+  note?: string;
+  ranks: RawRank[];
+}
+
+function toPairs(arr: (string | number)[]): { id: string; level: number }[] {
+  const out: { id: string; level: number }[] = [];
+  for (let i = 0; i + 1 < arr.length; i += 2) out.push({ id: String(arr[i]), level: Number(arr[i + 1]) });
+  return out;
+}
+function normalizeRank(r: RawRank): Rank {
+  return {
+    clvl: r.clvl,
+    mask: r.mask,
+    perkReqs: toPairs(r.perkReq),
+    spellReqs: toPairs(r.spellReq),
+    s: r.s,
+    d: r.d,
+    m: r.m,
+    v: r.v,
+    values: r.values,
+  };
+}
+function normalizeEntry(e: RawEntry, kind: EntryKind): Entry {
+  return { ...e, kind, ranks: e.ranks.map(normalizeRank) };
+}
+
+export const PERKS: Entry[] = (raw.perks as RawEntry[]).map(e => normalizeEntry(e, 'perk'));
+export const SYNERGIES: Entry[] = (raw.synergies as RawEntry[]).map(e => normalizeEntry(e, 'synergy'));
+export const ALL_ENTRIES: Entry[] = [...PERKS, ...SYNERGIES];
+export const TOTAL = ALL_ENTRIES.length;
+
+export const BY_ID: Map<string, Entry> = new Map(ALL_ENTRIES.map(e => [e.id, e]));
+export const TRAITS: Record<string, Trait> = raw.traits as Record<string, Trait>;
+
+/** Reverse dependency index: entry id -> list of entries that require it */
+export const REQUIRED_BY: Map<string, ReverseRef[]> = (() => {
+  const map = new Map<string, ReverseRef[]>();
+  for (const e of ALL_ENTRIES) {
+    e.ranks.forEach((r, idx) => {
+      for (const req of r.perkReqs) {
+        let arr = map.get(req.id);
+        if (!arr) map.set(req.id, (arr = []));
+        arr.push({ fromId: e.id, kind: e.kind, rank: idx + 1, clvl: r.clvl, needs: req.level });
+      }
+    });
+  }
+  return map;
+})();
+
+/** Trait id -> number of availability rules that mention it */
+export const TRAIT_USE: Map<string, number> = (() => {
+  const map = new Map<string, number>();
+  for (const e of ALL_ENTRIES) for (const t of e.traits) map.set(t, (map.get(t) ?? 0) + 1);
+  return map;
+})();
+
+export function classFilter(id: string): ClassFilter {
+  if (id === 'all') return { bit: null, mask: ALL, label: 'All classes', id: 'all' };
+  if (id.startsWith('g')) {
+    const g = GROUPS[Number(id.slice(1))];
+    if (g) return { bit: null, mask: g.bits, label: g.label, id };
+  }
+  const ci = Number(id);
+  if (Number.isInteger(ci) && ci >= 0 && ci < CLASSES.length) {
+    const bit = (1 << ci) >>> 0;
+    return { bit, mask: bit, label: CLASSES[ci], id };
+  }
+  return { bit: null, mask: ALL, label: 'All classes', id: 'all' };
+}
+
+export function isValidClassId(id: string): boolean {
+  if (id === 'all') return true;
+  if (/^g[0-5]$/.test(id)) return true;
+  return /^\d+$/.test(id) && Number(id) >= 0 && Number(id) < CLASSES.length;
+}
+
+/** Highest rank index available at clvl (and class, when a single class is selected). -1 if none. */
+export function bestRank(e: Entry, clvl: number | null, cf: ClassFilter): number {
+  if (clvl == null) return -1;
+  let best = -1;
+  for (let i = 0; i < e.ranks.length; i++) {
+    const r = e.ranks[i];
+    if (r.clvl <= clvl && (cf.bit == null || (r.mask & cf.bit) !== 0)) best = i;
+  }
+  return best;
+}

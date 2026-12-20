@@ -1,0 +1,42 @@
+import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { VERSION } from './lib/data';
+import { useScrollRestoration } from './lib/useScrollRestoration';
+import TopBar from './components/TopBar';
+import BrowsePage from './components/BrowsePage';
+import DetailPage from './components/DetailPage';
+import TraitsPage from './components/TraitsPage';
+import NotFoundPage from './components/NotFoundPage';
+
+export default function App() {
+  const location = useLocation();
+  const navType = useNavigationType();
+  useScrollRestoration(location.key, navType);
+
+  return (
+    <>
+      <TopBar />
+      <Routes>
+        <Route path="/" element={<BrowsePage />} />
+        <Route path="/perk/:id" element={<DetailPage kind="perk" />} />
+        <Route path="/synergy/:id" element={<DetailPage kind="synergy" />} />
+        <Route path="/traits" element={<TraitsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+      <footer className="wrap foot">
+        <b>Source:</b> compiled from The Hell 4 v{VERSION} source (<code>PerksData.cpp</code>, <code>SynergyData.cpp</code>,{' '}
+        <code>Perks.cpp</code>, <code>Traits.cpp</code>) as published in{' '}
+        <a href="https://github.com/roboserg/the-hell-4-src" target="_blank" rel="noopener noreferrer">
+          roboserg/the-hell-4-src
+        </a>
+        , branch <code>upstream</code>.
+        <br />
+        <b>Rules:</b> perk points = clvl − 1 · synergy points = clvl / 5 · 1 point per rank · no respec · per-rank values are
+        absolute, not cumulative · stat requirements use base stats (no item bonuses).
+        <br />
+        Live game is v0.87x; numbers may have shifted since v{VERSION}. “Your clvl” highlighting only checks character level (and
+        class if a single class is selected) — verify prerequisites, stats and trait rules in the detail view. Press <kbd>Esc</kbd>{' '}
+        to go back, <kbd>/</kbd> to search.
+      </footer>
+    </>
+  );
+}

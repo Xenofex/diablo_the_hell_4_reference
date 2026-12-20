@@ -1,0 +1,88 @@
+# The Hell 4 — Perk Database (React)
+
+Browser database for the perks, synergies and traits of the Diablo 1 mod **The Hell 4**, built from its v0.774 C++ source.
+React 19 + TypeScript + Vite + React Router (HashRouter). No backend.
+
+## Run
+
+Package manager: **pnpm** (`packageManager` is pinned in `package.json`; registry is set to npmmirror in `.npmrc`).
+
+```bash
+pnpm install       # dependencies
+pnpm dev           # dev server → http://localhost:5173
+pnpm build         # type-check + bundle → dist/index.html (single self-contained file)
+pnpm preview       # serve the production build
+```
+
+`vite-plugin-singlefile` inlines JS and CSS into `dist/index.html`, and the app uses hash routing, so the built file can be
+double-clicked (`file://`) or dropped anywhere — no server needed.
+
+## What's inside
+
+- **Browse** (`#/`) — all 287 entries (203 perks + 84 synergies) as cards, in in-game panel order.
+  Filters live in the URL so they survive Back/Forward and can be shared:
+  `#/?cls=0&cat=OFFENSIVE&only=1&clvl=19&q=crit` (`cls`: `all` | `g0`..`g5` whole base class | `0`..`30` subclass;
+  `clvl=` empty means "no level").
+- **Detail** (`#/perk/:id`, `#/synergy/:id`) — description, per-rank table (`Rank | Clvl | Classes | Requires | Effect`),
+  highlighted "your rank" at the carried `cls`/`clvl` context, trait/GC availability rules, prerequisites (clickable) and
+  reverse dependencies ("Required by"). Child links carry `?cls=…&clvl=…` so the context stays while jumping around.
+- **Traits** (`#/traits`) — all traits from `Traits.cpp` with benefit / penalty / classes and how many availability rules use them.
+
+Rules encoded in the data: perk points = `clvl − 1`, synergy points = `clvl / 5`, 1 point per rank, no respec, per-rank values
+are absolute, stat requirements are base stats.
+
+## Data pipeline
+
+`src/data/perks.json` is generated from the public TH4 source — **not** hand-edited:
+
+```bash
+# 1. get the source (branch `upstream` = pristine TH4; `main` is the Heaven fork)
+git clone https://github.com/roboserg/the-hell-4-src
+git -C the-hell-4-src checkout upstream
+
+# 2. regenerate the data file from its src/ directory
+pnpm data --src ../the-hell-4-src/src --version 0.774
+```
+
+`scripts/build-data.mjs` parses four C++ files (plain text parsing, nothing is compiled or executed):
+
+| File | Used for |
+|---|---|
+| `PerksData.cpp` | `Perk Perks[PERKS_COUNT]` (ranks: clvl, class mask, perk/spell prerequisites, base stat minimums, values) + `PerksPanelOrder` (categories/order) |
+| `SynergyData.cpp` | `Perk SynergyPerks[]` |
+| `Perks.cpp` | `PerkAvailable()` switch → human-readable trait / game-changer / mode restrictions |
+| `Traits.cpp` | trait names, benefit/penalty text, class masks |
+
+Output schema (`src/data/perks.json`): `{ version, classes, groups, perks[], synergies[], traits{} }`; each entry has
+`id, name, desc` (`::` = line break, `%i` = value placeholder), `cat`, `avail`, `traits[]`, optional `note`, and
+`ranks[{ clvl, mask, perkReq, spellReq, s, d, m, v, values }]`. `npm run data -- --src … --version 0.87x` after a game update
+is all that's needed to refresh the numbers (re-check `scripts/build-data.mjs` if the C++ layout changes; it fails loudly on
+unparsable masks and reports the counts).
+
+## Project layout
+
+```
+scripts/build-data.mjs      C++ → JSON generator
+src/
+  data/perks.json           generated data (imported at build time)
+  types.ts                  Rank / Entry / Trait / ClassFilter types
+  lib/
+    data.ts                 normalised data, class masks, base class groups, BY_ID, REQUIRED_BY, TRAIT_USE, bestRank()
+    format.ts               fmtMask, effectText, templateText, reqPlain, haystack (search)
+    filters.ts              URL search-param <-> filter state, detail context (?cls=&clvl=)
+    useScrollRestoration.ts per-history-entry scroll memory
+  components/
+    TopBar.tsx  FilterBar.tsx  BrowsePage.tsx  PerkCard.tsx  Pills.tsx
+    DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  NotFoundPage.tsx
+  App.tsx                   routes + footer
+  main.tsx                  HashRouter bootstrap
+  styles.css                all styling (CSS variables, dark theme)
+```
+
+## Notes
+
+- v0.774 is the newest public TH4 source at the time of writing; the live game is v0.87x, so numbers may differ slightly.
+- Availability rules mirror `Perks.cpp` for TH4 v0.774. In upstream v0.774 `SYNERGY_INFERNAL_BARGAIN` is switched off (see
+  its `note` in the data); the Heaven fork enabled it.
+- "Your clvl" highlight only checks character level (and class, when a single class is selected); prerequisites, stat
+  minimums and trait rules are displayed but not evaluated.
