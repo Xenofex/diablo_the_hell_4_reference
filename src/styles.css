@@ -231,6 +231,11 @@ table.ranks tr.now td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .na{color:var(--red); font-weight:700}
 .reqlink{color:#f0cf8b; border-bottom:1px dotted rgba(220,174,82,.55); font-weight:600}
 .reqlink:hover{color:#ffe2a3; border-bottom-style:solid}
+.preq-sep{color:var(--dim); margin:0 7px}
+table.ranks.prereq-table td.preq-cell{color:#d9cdb4; font-size:13.5px; line-height:1.6}
+table.ranks.prereq-table td.preq-cell b{color:#f5e0ae; font-weight:700}
+table.ranks.prereq-table td.rank{width:74px}
+table.ranks.prereq-table td.num{width:64px}
 .rev-list{display:flex; flex-direction:column; gap:6px}
 .rev-item{font-size:13.5px; color:var(--muted)}
 .rev-item a{font-weight:600}

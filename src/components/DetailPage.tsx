@@ -3,8 +3,9 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import type { EntryKind, ReverseRef } from '../types';
 import { bestRank, BY_ID, CAT_LABEL, classFilter, REQUIRED_BY, TRAITS } from '../lib/data';
 import { buildContextQuery, readDetailContext } from '../lib/filters';
-import { effectText, entryKind, entryName, fmtMask, reqPlain, scopeName, templateText } from '../lib/format';
+import { effectText, fmtMask, hasReqs, reqPlain, scopeName, templateText } from '../lib/format';
 import Pills from './Pills';
+import PrereqPhrases from './PrereqPhrases';
 import RanksTable from './RanksTable';
 
 export default function DetailPage({ kind }: { kind: EntryKind }) {
@@ -62,15 +63,8 @@ export default function DetailPage({ kind }: { kind: EntryKind }) {
   const catLabel = e.kind === 'synergy' ? 'Synergy' : CAT_LABEL[e.cat];
   const br = bestRank(e, ctx.clvl, cf);
 
-  // prerequisite summary: perk id -> required levels across all ranks
-  const prereqs = new Map<string, Set<number>>();
-  for (const r of e.ranks) {
-    for (const p of r.perkReqs) {
-      let set = prereqs.get(p.id);
-      if (!set) prereqs.set(p.id, (set = new Set<number>()));
-      set.add(p.level);
-    }
-  }
+  // ranks that have any prerequisite (perk ranks, spell levels or base stat minimums)
+  const reqRanks = e.ranks.map((r, i) => ({ r, i })).filter(({ r }) => hasReqs(r));
 
   // reverse dependencies grouped by source entry
   const rb = REQUIRED_BY.get(e.id) ?? [];
@@ -155,20 +149,56 @@ export default function DetailPage({ kind }: { kind: EntryKind }) {
             })}
             {e.note && <div className="note-line">{e.note}</div>}
           </div>
-
-          {prereqs.size > 0 && (
-            <div className="info-card">
-              <h4>Prerequisites — click to jump</h4>
-              <div className="req-chips">
-                {[...prereqs].map(([pid, set]) => (
-                  <Link key={pid} className="chip-link" to={`/${entryKind(pid)}/${encodeURIComponent(pid)}${ctxQuery}`}>
-                    {entryName(pid)} <span className="lvl">{[...set].sort((a, b) => a - b).join(' / ')}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
+
+        <h3 className="section-title">Prerequisites</h3>
+        {reqRanks.length === 0 ? (
+          <div className="muted" style={{ fontSize: 13.5 }}>
+            No prerequisites — every rank only requires its character level (plus the class and availability rules above).
+          </div>
+        ) : (
+          <>
+            <div className="hint" style={{ marginBottom: 8 }}>
+              What each rank needs before it can be bought. “At least level N” means N points invested in that perk (or N levels
+              in that spell). Click a perk name to jump to it.
+            </div>
+            <div className="table-wrap">
+              <table className="ranks prereq-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Clvl</th>
+                    <th>Prerequisites</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reqRanks.map(({ r, i }) => {
+                    const allowed = cf.bit == null || (r.mask & cf.bit) !== 0;
+                    const cls = [
+                      i === br ? 'now' : '',
+                      cf.bit != null && !allowed ? 'no-class' : '',
+                      ctx.clvl != null && r.clvl > ctx.clvl ? 'above' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
+                    return (
+                      <tr key={i} className={cls || undefined}>
+                        <td className="rank">
+                          {i + 1}
+                          {i === br && <span className="you">you</span>}
+                        </td>
+                        <td className="num">{r.clvl}</td>
+                        <td className="req preq-cell">
+                          <PrereqPhrases rank={r} ctxQuery={ctxQuery} />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
 
         <h3 className="section-title">Ranks</h3>
         <RanksTable e={e} cf={cf} clvl={ctx.clvl} br={br} ctxQuery={ctxQuery} />
@@ -179,27 +209,32 @@ export default function DetailPage({ kind }: { kind: EntryKind }) {
             No perk or synergy lists {e.name} as a prerequisite.
           </div>
         ) : (
-          <div className="rev-list">
-            {[...rbGroups].map(([fid, arr]) => {
-              const f = BY_ID.get(fid);
-              return (
-                <div className="rev-item" key={fid}>
-                  <Link className="reqlink" to={`/${f ? f.kind : 'perk'}/${encodeURIComponent(fid)}${ctxQuery}`}>
-                    {f ? f.name : scopeName(fid)}
-                  </Link>{' '}
-                  <span className={'chip kind-' + (f ? f.kind : 'perk')} style={{ fontSize: 10, padding: '0 6px' }}>
-                    {f ? f.kind : 'perk'}
-                  </span>
-                  {' — '}
-                  {arr.map((x, i) => (
-                    <Fragment key={i}>
-                      {i > 0 && ', '}R{x.rank} <span className="dim">(needs {x.needs})</span>
-                    </Fragment>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
+          <>
+            <div className="hint" style={{ marginBottom: 8 }}>
+              Entries that need this perk, and at which rank they need it at what minimum level of {e.name}.
+            </div>
+            <div className="rev-list">
+              {[...rbGroups].map(([fid, arr]) => {
+                const f = BY_ID.get(fid);
+                return (
+                  <div className="rev-item" key={fid}>
+                    <Link className="reqlink" to={`/${f ? f.kind : 'perk'}/${encodeURIComponent(fid)}${ctxQuery}`}>
+                      {f ? f.name : scopeName(fid)}
+                    </Link>{' '}
+                    <span className={'chip kind-' + (f ? f.kind : 'perk')} style={{ fontSize: 10, padding: '0 6px' }}>
+                      {f ? f.kind : 'perk'}
+                    </span>
+                    {' — '}
+                    {arr.map((x, i) => (
+                      <Fragment key={i}>
+                        {i > 0 && ', '}R{x.rank} <span className="dim">(needs {e.name} at least level {x.needs})</span>
+                      </Fragment>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
     </main>

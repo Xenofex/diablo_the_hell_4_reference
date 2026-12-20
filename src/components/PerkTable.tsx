@@ -178,7 +178,7 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
                     const req = reqPlain(r);
                     const title =
                       `R${i + 1} · clvl ${r.clvl} — ${effectText(e, r)}` +
-                      (req ? ` · needs ${req}` : '') +
+                      (req ? ` · requires ${req}` : '') +
                       (cf.bit != null && !allowed ? ` · not open to ${cf.label}` : '');
                     return (
                       <td key={i} className={cls} title={title}>

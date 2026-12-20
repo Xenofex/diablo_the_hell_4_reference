@@ -58,15 +58,20 @@ export function effectText(e: Entry, r: Rank): string {
   return t.replace(/%%/g, '%').replace(/::/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-/** Plain-text requirement list, e.g. "Slayer 6, Willpower 6, DEX 50" */
+/** True if the rank has any prerequisite (perk ranks, spell levels or base stat minimums) */
+export function hasReqs(r: Rank): boolean {
+  return r.perkReqs.length > 0 || r.spellReqs.length > 0 || !!(r.s || r.d || r.m || r.v);
+}
+
+/** Plain-text requirement list, e.g. "Slayer at least level 6, Willpower at least level 6, base DEX at least 50" */
 export function reqPlain(r: Rank): string {
   const parts: string[] = [];
-  for (const p of r.perkReqs) parts.push(`${entryName(p.id)} ${p.level}`);
-  for (const s of r.spellReqs) parts.push(`${spellName(s.id)} lvl ${s.level}`);
-  if (r.s) parts.push('STR ' + r.s);
-  if (r.d) parts.push('DEX ' + r.d);
-  if (r.m) parts.push('MAG ' + r.m);
-  if (r.v) parts.push('VIT ' + r.v);
+  for (const p of r.perkReqs) parts.push(`${entryName(p.id)} at least level ${p.level}`);
+  for (const s of r.spellReqs) parts.push(`${spellName(s.id)} spell at least level ${s.level}`);
+  if (r.s) parts.push('base STR at least ' + r.s);
+  if (r.d) parts.push('base DEX at least ' + r.d);
+  if (r.m) parts.push('base MAG at least ' + r.m);
+  if (r.v) parts.push('base VIT at least ' + r.v);
   return parts.join(', ');
 }
 
