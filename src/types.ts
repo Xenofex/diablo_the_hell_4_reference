@@ -30,6 +30,9 @@ export interface Entry {
   avail: string;
   /** TraitId names referenced by the availability rules */
   traits: string[];
+  /** GAME_CHANGER ids that the availability rule requires / forbids */
+  gcReq: string[];
+  gcBan: string[];
   note?: string;
   ranks: Rank[];
   kind: EntryKind;
@@ -48,6 +51,25 @@ export interface ClassGroup {
   label: string;
   members: number[];
   bits: number;
+}
+
+/** A character-creation game changer (GameChangers.cpp) */
+export interface GameChanger {
+  /** GAME_CHANGER enum id, e.g. GC_13_NO_REGENS */
+  id: string;
+  /** enum value (menu index) */
+  n: number;
+  name: string;
+  /** short category phrase from the description header ("Adds challenge", "Makes game easier", …) or '' */
+  tag: string;
+  /** effect text; paragraphs separated by blank lines */
+  desc: string;
+  /** when ResetGameChangerButtons() offers it at creation; '' = always available */
+  avail: string;
+  /** TraitId names referenced by the selection rules */
+  traits: string[];
+  /** GAME_CHANGER ids referenced by the selection rules */
+  gcs: string[];
 }
 
 export interface ClassFilter {

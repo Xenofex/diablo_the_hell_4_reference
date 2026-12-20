@@ -1,6 +1,6 @@
 # The Hell 4 — Perk Database (React)
 
-Browser database for the perks, synergies and traits of the Diablo 1 mod **The Hell 4**, built from its v0.774 C++ source.
+Browser database for the perks, synergies, traits and game changers of the Diablo 1 mod **The Hell 4**, built from its v0.774 C++ source.
 React 19 + TypeScript + Vite + React Router (HashRouter). No backend.
 
 ## Run
@@ -49,6 +49,12 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
   entries need this perk, at which rank and at what minimum level). Child links carry `?cls=…&clvl=…` so the context stays
   while jumping around.
 - **Traits** (`#/traits`) — all traits from `Traits.cpp` with benefit / penalty / classes and how many availability rules use them.
+- **Game Changers** (`#/game-changers`) — all 29 game changers from `GameChangers.cpp`: name, category tag (e.g. "Adds
+  challenge", "Makes game easier"), effect text, the **At creation** rules that `ResetGameChangerButtons()` checks before
+  offering it in the creation menu (game mode, class/subclass, trait and other-GC conditions, rendered as pills, with the
+  other game changers the rule mentions), and which perks/synergies it **unlocks** (`game changer X` rules) or **blocks**
+  (`not game changer X` rules) — ★ marks game changers that affect at least one entry; the counts expand into links. Search
+  filters by name, tag, text, rules and affected entries (`#/game-changers?q=…`).
 - **Layout**: the app fills the viewport width by default (no max-width cap, so the wide table uses the whole screen). The
   **Full width** toggle in the top bar switches to a centred 1240px column and back; the choice is saved in `localStorage`
   (`th4-width`: `full` | `fixed`, default `full`).
@@ -69,20 +75,26 @@ git -C the-hell-4-src checkout upstream
 pnpm data --src ../the-hell-4-src/src --version 0.774
 ```
 
-`scripts/build-data.mjs` parses four C++ files (plain text parsing, nothing is compiled or executed):
+`scripts/build-data.mjs` parses five C++ files, plus `enums.h` for the game-changer ids (plain text parsing, nothing is
+compiled or executed):
 
 | File | Used for |
 |---|---|
 | `PerksData.cpp` | `Perk Perks[PERKS_COUNT]` (ranks: clvl, class mask, perk/spell prerequisites, base stat minimums, values) + `PerksPanelOrder` (categories/order) |
 | `SynergyData.cpp` | `Perk SynergyPerks[]` |
-| `Perks.cpp` | `PerkAvailable()` switch → human-readable trait / game-changer / mode restrictions |
+| `Perks.cpp` | `PerkAvailable()` switch → human-readable trait / game-changer / mode restrictions, plus the per-entry `gcReq` / `gcBan` lists |
 | `Traits.cpp` | trait names, benefit/penalty text, class masks |
+| `GameChangers.cpp` | `GC_Names_InfoWindow` / `GC_Descriptions_InfoWindow` (name, category tag, effect text) + `ResetGameChangerButtons()` (when each GC is offered at creation) |
 
-Output schema (`src/data/perks.json`): `{ version, classes, groups, perks[], synergies[], traits{} }`; each entry has
-`id, name, desc` (`::` = line break, `%i` = value placeholder), `cat`, `avail`, `traits[]`, optional `note`, and
-`ranks[{ clvl, mask, perkReq, spellReq, s, d, m, v, values }]`. `npm run data -- --src … --version 0.87x` after a game update
+Output schema (`src/data/perks.json`): `{ version, classes, groups, perks[], synergies[], traits{}, gameChangers[] }`; each perk/synergy entry has
+`id, name, desc` (`::` = line break, `%i` = value placeholder), `cat`, `avail`, `traits[]`, `gcReq[]`, `gcBan[]` (game-changer ids
+required / forbidden by its availability rule), optional `note`, and `ranks[{ clvl, mask, perkReq, spellReq, s, d, m, v, values }]`.
+Each game changer is `{ id, n, name, tag, desc, avail, traits[], gcs[] }` — `tag` is the header phrase of the in-game text
+("Adds challenge", "Makes game easier", …), `desc` keeps paragraphs separated by blank lines, `avail` is the rendered
+`ResetGameChangerButtons()` condition (`''` = always available), `traits` / `gcs` are the trait ids and other game-changer ids
+that condition mentions. `npm run data -- --src … --version 0.87x` after a game update
 is all that's needed to refresh the numbers (re-check `scripts/build-data.mjs` if the C++ layout changes; it fails loudly on
-unparsable masks and reports the counts).
+unparsable masks/strings and reports the counts).
 
 ## Project layout
 
@@ -90,15 +102,15 @@ unparsable masks and reports the counts).
 scripts/build-data.mjs      C++ → JSON generator
 src/
   data/perks.json           generated data (imported at build time)
-  types.ts                  Rank / Entry / Trait / ClassFilter types
+  types.ts                  Rank / Entry / Trait / GameChanger / ClassFilter types
   lib/
-    data.ts                 normalised data, class masks, base class groups, BY_ID, REQUIRED_BY, TRAIT_USE, bestRank(), classCoverage()
+    data.ts                 normalised data, class masks, base class groups, BY_ID, REQUIRED_BY, TRAIT_USE, GAME_CHANGERS, GC_REQ_BY, GC_BAN_BY, bestRank(), classCoverage()
     format.ts               fmtMask, effectText, templateText, reqPlain, haystack (search)
     filters.ts              URL search-param <-> filter state, detail context (?cls=&clvl=)
     useScrollRestoration.ts per-history-entry window scroll memory
   components/
     TopBar.tsx  FilterBar.tsx  BrowsePage.tsx  PerkTable.tsx  Pills.tsx
-    DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  NotFoundPage.tsx
+    DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  GameChangersPage.tsx  NotFoundPage.tsx
   App.tsx                   routes + footer
   main.tsx                  HashRouter bootstrap
   styles.css                all styling (CSS variables, dark theme)

@@ -12,6 +12,9 @@
  *   SynergyData.cpp -> Perk SynergyPerks[] (synergy ranks)
  *   Perks.cpp       -> PerkAvailable() switch (trait / game-changer / mode availability rules)
  *   Traits.cpp      -> GetTraitName / Benefit / Penalty / GetRequiredClassMaskForTrait
+ *   GameChangers.cpp -> GC_Names_InfoWindow / GC_Descriptions_InfoWindow (name, category tag, text)
+ *                       + ResetGameChangerButtons() (when each GC can be picked at creation)
+ *   enums.h         -> GAME_CHANGER enum ids (optional; falls back to GC_<n>)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,6 +42,8 @@ const F_PERKS = findSource('PerksData.cpp', 'PerksData_upstream.cpp');
 const F_SYN = findSource('SynergyData.cpp', 'SynergyData_upstream.cpp');
 const F_AVAIL = findSource('Perks.cpp', 'Perks_upstream.cpp');
 const F_TRAITS = findSource('Traits.cpp', 'Traits_upstream.cpp');
+const F_GCS = findSource('GameChangers.cpp', 'GameChangers_upstream.cpp');
+const F_ENUMS = ['enums.h', 'enums_upstream.h'].map(n => path.join(SRC, n)).find(p => fs.existsSync(p)) || null;
 
 /* ====================================================================== */
 /* Generic C++-literal helpers                                             */
@@ -184,13 +189,24 @@ function parseRankArray(file, marker) {
 /* PerkAvailable() switch -> human-readable availability strings          */
 /* ====================================================================== */
 const TRAIT_SPECIAL = { Sisyphean: 'Sisyphean Task', FearTheReaper: 'Fear the Reaper', BendTheRules: 'Bend the Rules', ThickSkinned: 'Thick Skinned', CrossbowTraining: 'Crossbow Training', OldHabit: 'Old Habit', BigFrame: 'Big Frame', BreakerOfStones: 'Breaker of Stones', HeavyHanded: 'Heavy Handed', Black_Witchery: 'Black Witchery', DarkPact: 'Dark Pact', GrimDeal: 'Grim Deal', TwoTowers: 'Two Towers', HolyAura: 'Holy Aura', RatelHide: 'Ratel Hide' };
-const GC_NAMES = { GC_1_AUTO_SAVE: 'Auto-saving', GC_5_LOTL: 'Lord of the Rings', GC_9_NIGHT_KIN: 'Night Kin', GC_10_HACKNSLASH: 'Hack & Slash', GC_12_MY_SECRET: "That's My Secret", GC_13_NO_REGENS: 'No Regens', GC_14_CLEAN_HANDS: 'Clean Hands', GC_22_BLACK_DEATH: 'Black Death', GC_23_TOUGH_LUCK: 'Tough Luck', GC_26_ASCETICISM: 'Asceticism', GC_27_TERMINATOR: 'Terminator', GC_28_SUPERMUTANT: 'Super Mutant', GC_29_ENCLAVE_SOLDIER: 'Enclave Soldier' };
+/** GAME_CHANGER enum id -> display name; filled from GameChangers.cpp before availability rules are rendered */
+let GC_NAMES = {};
 const PFC_NAMES = ['PFC_WARRIOR', 'PFC_INQUISITOR', 'PFC_GUARDIAN', 'PFC_TEMPLAR', 'PFC_ARCHER', 'PFC_SCOUT', 'PFC_SHARPSHOOTER', 'PFC_TRAPPER', 'PFC_MAGE', 'PFC_ELEMENTALIST', 'PFC_DEMONOLOGIST', 'PFC_NECROMANCER', 'PFC_BEASTMASTER', 'PFC_WARLOCK', 'PFC_MONK', 'PFC_KENSEI', 'PFC_SHUGOKI', 'PFC_SHINOBI', 'PFC_ROGUE', 'PFC_ASSASSIN', 'PFC_IRON_MAIDEN', 'PFC_BOMBARDIER', 'PFC_GLADIATRIX', 'PFC_SAVAGE', 'PFC_BERSERKER', 'PFC_EXECUTIONER', 'PFC_THRAEX', 'PFC_MURMILLO', 'PFC_DIMACHAERUS', 'PFC_SECUTOR', 'PFC_DRUID'];
 const CLASS_IDX = Object.fromEntries(PFC_NAMES.map((n, i) => [n, i]));
 const prettyIdent = s => s.replace(/^TraitId::/, '').replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\b\w/g, c => c.toUpperCase()).replace(/\s+/g, ' ').trim();
-const traitName = t => TRAIT_SPECIAL[t] || prettyIdent(t);
+/** parsed Traits.cpp table (assigned before availability rendering so trait names come from the source) */
+let PARSED_TRAITS = {};
+const traitName = t => (PARSED_TRAITS[t] && PARSED_TRAITS[t].name) || TRAIT_SPECIAL[t] || prettyIdent(t);
 const gcName = g => GC_NAMES[g] || prettyIdent(g.replace(/^GC_\d+_/, '').toLowerCase());
 const modeName = g => g.replace(/^GM_/, '').replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+const titleWords = s => s.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+const classLabel = pc => titleWords(pc.replace(/^PC_\d+_/, ''));
+const subclassLabel = psc => {
+  const parts = psc.replace(/^PSC_/, '').split('_');
+  const base = parts[0], sub = parts.slice(1).join('_');
+  return sub && sub !== base ? titleWords(base) + ' ' + titleWords(sub) : titleWords(base);
+};
+const listOr = xs => (xs.length > 1 ? xs.slice(0, -1).join(', ') + ' or ' + xs[xs.length - 1] : xs[0]);
 
 function renderAtom(raw) {
   raw = raw.replace(/\s+/g, ' ').trim();
@@ -199,47 +215,54 @@ function renderAtom(raw) {
     const ts = [...m[1].matchAll(/TraitId::(\w+)/g)].map(x => traitName(x[1]));
     return 'trait ' + ts.join(' or ');
   }
-  if ((m = raw.match(/^is \( GameMode , (.+?) \)$/))) {
-    const ms = [...m[1].matchAll(/GM_\w+/g)].map(x => modeName(x[0]));
-    return 'game mode ' + (ms.length > 1 ? ms.slice(0, -1).join(', ') + ' or ' + ms[ms.length - 1] : ms[0]);
+  if ((m = raw.match(/^has \( NewSaveInfo\s*\.\s*Traits , (.+?) \)$/))) {
+    const ts = [...m[1].matchAll(/TraitId::(\w+)/g)].map(x => traitName(x[1]));
+    return 'trait ' + ts.join(' or ');
   }
-  if ((m = raw.match(/^\(?\s*player\s*\.\s*gameChanger\s*&\s*BIT\s*\(\s*(GC_\w+)\s*\)\s*\)?$/))) return 'game changer ' + gcName(m[1]);
+  if ((m = raw.match(/^is \( (?:NewSaveInfo\s*\.\s*)?GameMode , (.+?) \)$/))) {
+    const ms = [...m[1].matchAll(/GM_\w+/g)].map(x => modeName(x[0]));
+    return 'game mode ' + listOr(ms);
+  }
+  if ((m = raw.match(/^\(?\s*(?:player|NewSaveInfo)\s*\.\s*[Gg]ameChanger\s*&\s*BIT\s*\(\s*(GC_\w+)\s*\)\s*\)?$/))) return 'game changer ' + gcName(m[1]);
   if (/^MaxCountOfPlayersInGame == 1$/.test(raw)) return 'single-player';
-  if (/^MaxCountOfPlayersInGame != 1$/.test(raw)) return 'multiplayer';
-  if ((m = raw.match(/^GameMode != (GM_\w+)$/))) return 'not ' + modeName(m[1]) + ' mode';
-  if ((m = raw.match(/^GameMode == (GM_\w+)$/))) return modeName(m[1]) + ' mode';
+  if (/^MaxCountOfPlayersInGame (!=|>|>=) 1$/.test(raw)) return 'multiplayer';
+  if ((m = raw.match(/^(?:NewSaveInfo\s*\.\s*)?GameMode != (GM_\w+)$/))) return 'not ' + modeName(m[1]) + ' mode';
+  if ((m = raw.match(/^(?:NewSaveInfo\s*\.\s*)?GameMode == (GM_\w+)$/))) return modeName(m[1]) + ' mode';
   if ((m = raw.match(/^player\s*\.\s*fullClassId == (PFC_\w+)$/))) return (CLASSES[CLASS_IDX[m[1]]] || m[1]) + ' only';
   if ((m = raw.match(/^player\s*\.\s*fullClassId != (PFC_\w+)$/))) return 'not ' + (CLASSES[CLASS_IDX[m[1]]] || m[1]);
   if ((m = raw.match(/^player\s*\.\s*ClassID == PC_\d+_(\w+)$/))) return prettyIdent(m[1]) + ' class only';
   if ((m = raw.match(/^player\s*\.\s*ClassID != PC_\d+_(\w+)$/))) return 'not ' + prettyIdent(m[1]) + ' class';
+  if ((m = raw.match(/^NewSaveInfo\s*\.\s*Class == (PC_\w+)$/))) return classLabel(m[1]) + ' class';
+  if ((m = raw.match(/^NewSaveInfo\s*\.\s*SubClass == (PSC_\w+)$/))) return subclassLabel(m[1]);
+  if ((m = raw.match(/^is \( NewSaveInfo\s*\.\s*Class , (.+?) \)$/))) {
+    return 'class ' + listOr([...m[1].matchAll(/PC_\w+/g)].map(x => classLabel(x[0])));
+  }
   if (/^GameModeType \( \) == GAME_MODE_TYPE\s*::\s*NORMAL$/.test(raw)) return 'standard game mode type';
   return raw;
 }
+/** Recursive-descent parser for the C++ boolean expressions in PerkAvailable() / ResetGameChangerButtons() */
 function parseCond(expr) {
-  const toks = expr.match(/&&|\|\||!=|==|[!()&,]|[A-Za-z_][A-Za-z0-9_:.]*|\d+/g) || [];
+  const toks = expr.match(/&&|\|\||!=|==|>=|<=|[!()&,<>]|[A-Za-z_][A-Za-z0-9_:.]*|\d+/g) || [];
   let pos = 0;
   const peek = () => toks[pos];
   function parseOr() { const parts = [parseAnd()]; while (peek() === '||') { pos++; parts.push(parseAnd()); } return parts.length === 1 ? parts[0] : { t: 'or', c: parts }; }
   function parseAnd() { const parts = [parseUn()]; while (peek() === '&&') { pos++; parts.push(parseUn()); } return parts.length === 1 ? parts[0] : { t: 'and', c: parts }; }
   function parseUn() {
     if (peek() === '!') { pos++; return { t: 'not', c: parseUn() }; }
-    if (peek() === '(') {
-      const save = pos; pos++;
-      try {
-        const e = parseOr();
-        if (peek() === ')') { pos++; const nxt = peek(); if (nxt === '&' || nxt === '==' || nxt === '!=') pos = save; else return e; } else pos = save;
-      } catch { pos = save; }
-    }
+    if (peek() === '(') { pos++; const e = parseOr(); if (peek() !== ')') throw new Error('unbalanced ( in: ' + expr); pos++; return e; }
     let raw = '', depth = 0;
     while (pos < toks.length) {
       const t = toks[pos];
-      if (depth === 0 && (t === '&&' || t === '||' || t === ')')) break;
+      if (depth === 0 && (t === '&&' || t === '||' || t === ')' || t === ',')) break;
       if (t === '(') depth++; else if (t === ')') depth--;
       raw += (raw ? ' ' : '') + t; pos++;
     }
+    if (!raw) throw new Error('empty atom in: ' + expr);
     return { t: 'atom', raw };
   }
-  return parseOr();
+  const ast = parseOr();
+  if (pos !== toks.length) throw new Error('unparsed token "' + toks[pos] + '" in: ' + expr);
+  return ast;
 }
 function renderAst(n, parentPrec = 0, topLevel = true) {
   const prec = { or: 1, and: 2, not: 3, atom: 4 }[n.t];
@@ -249,6 +272,46 @@ function renderAst(n, parentPrec = 0, topLevel = true) {
   else if (n.t === 'not') { const inner = n.c; s = 'not ' + (inner.t === 'and' || inner.t === 'or' ? '(' + renderAst(inner, 0, false).replace(/; /g, ' and ') + ')' : renderAst(inner, 3, false)); }
   else s = renderAtom(n.raw);
   return prec < parentPrec ? '(' + s + ')' : s;
+}
+const CLASS_ATOM = /^NewSaveInfo\s*\.\s*Class == (PC_\w+)$/;
+const SUBCLASS_ATOM = /^NewSaveInfo\s*\.\s*SubClass == (PSC_\w+)$/;
+/** Game-changer selection rules: same as renderAst, but flattens nested ANDs and merges "Class == PC_x" + "SubClass == PSC_x_y" into "X Y" */
+function renderGcAst(n, parentPrec = 0, topLevel = true) {
+  const prec = { or: 1, and: 2, not: 3, atom: 4 }[n.t];
+  let s;
+  if (n.t === 'or') s = n.c.map(c => renderGcAst(c, 1, false)).join(' or ');
+  else if (n.t === 'and') {
+    const flat = [];
+    for (const c of n.c) { if (c.t === 'and') flat.push(...c.c); else flat.push(c); }
+    const parts = [];
+    for (let i = 0; i < flat.length; i++) {
+      const a = flat[i], b = flat[i + 1];
+      const ma = a.t === 'atom' && a.raw.match(CLASS_ATOM);
+      const mb = b && b.t === 'atom' && b.raw.match(SUBCLASS_ATOM);
+      if (ma && mb) { parts.push(subclassLabel(mb[1])); i++; continue; }
+      parts.push(renderGcAst(a, 2, false));
+    }
+    s = parts.join(topLevel ? '; ' : ' and ');
+  } else if (n.t === 'not') {
+    const inner = n.c;
+    const r = renderGcAst(inner, 0, false);
+    s = 'not ' + (inner.t !== 'atom' && / and | or /.test(r) ? '(' + r + ')' : r);
+  } else s = renderAtom(n.raw);
+  return prec < parentPrec ? '(' + s + ')' : s;
+}
+/** TraitId / GC enum references in a condition AST (with negation polarity) */
+function collectRefs(ast, out = { traits: [], gcs: [], gcReq: [], gcBan: [] }, neg = false) {
+  if (!ast) return out;
+  if (ast.t === 'not') { collectRefs(ast.c, out, !neg); return out; }
+  if (ast.t === 'and' || ast.t === 'or') { for (const c of ast.c) collectRefs(c, out, neg); return out; }
+  const raw = ast.raw || '';
+  for (const m of raw.matchAll(/TraitId::(\w+)/g)) if (!out.traits.includes(m[1])) out.traits.push(m[1]);
+  for (const m of raw.matchAll(/\bGC_\w+\b/g)) {
+    if (!out.gcs.includes(m[0])) out.gcs.push(m[0]);
+    const key = neg ? 'gcBan' : 'gcReq';
+    if (!out[key].includes(m[0])) out[key].push(m[0]);
+  }
+  return out;
 }
 function parseAvailability() {
   const clean = stripComments(fs.readFileSync(F_AVAIL, 'utf8').replace(/^\uFEFF/, ''));
@@ -297,6 +360,128 @@ function parseTraits() {
 }
 
 /* ====================================================================== */
+/* GameChangers.cpp                                                       */
+/* ====================================================================== */
+const GC_TAGS = new Set(['Alters playstyle', 'Makes game easier', 'Makes game harder', 'Adds challenge', 'Cosmetic change', 'Makes you a vampire', 'You are infected']);
+function parseGameChangers() {
+  const clean = stripComments(fs.readFileSync(F_GCS, 'utf8').replace(/^\uFEFF/, ''));
+  // C string literal starting at src[pos] === '"' — handles \n escapes, \" and backslash-newline splicing
+  function readCString(src, pos) {
+    let out = ''; let i = pos + 1;
+    while (i < src.length) {
+      const c = src[i];
+      if (c === '\\') {
+        const n = src[i + 1];
+        if (n === '\n') { i += 2; continue; }
+        if (n === '\r' && src[i + 2] === '\n') { i += 3; continue; }
+        if (n === 'n') { out += '\n'; i += 2; continue; }
+        if (n === 't') { out += '\t'; i += 2; continue; }
+        if (n === '"') { out += '"'; i += 2; continue; }
+        if (n === '\\') { out += '\\'; i += 2; continue; }
+        out += n || ''; i += 2; continue;
+      }
+      if (c === '"') return { str: out, next: i + 1 };
+      out += c; i++;
+    }
+    throw new Error('GameChangers.cpp: unterminated C string literal');
+  }
+  function stringArray(marker) {
+    const start = clean.indexOf(marker);
+    if (start < 0) throw new Error(`GameChangers.cpp: ${marker} not found`);
+    const ob = clean.indexOf('{', start);
+    const cb = findMatch(clean, ob);
+    if (cb < 0) throw new Error(`GameChangers.cpp: unbalanced braces in ${marker}`);
+    const body = clean.slice(ob + 1, cb);
+    const arr = []; let p = 0;
+    while (p < body.length) {
+      while (p < body.length && /[\s,]/.test(body[p])) p++;
+      if (p >= body.length) break;
+      if (body[p] !== '"') throw new Error(`GameChangers.cpp: unexpected "${body.slice(p, p + 24)}" in ${marker}`);
+      const { str, next } = readCString(body, p); arr.push(str); p = next;
+    }
+    return arr;
+  }
+  const names = stringArray('GC_Names_InfoWindow');
+  const descs = stringArray('GC_Descriptions_InfoWindow');
+  if (names.length !== descs.length) throw new Error(`GameChangers.cpp: ${names.length} names vs ${descs.length} descriptions`);
+  // enum GAME_CHANGER ids from enums.h (optional; the array index is the enum value)
+  let enumIds = null;
+  if (F_ENUMS) {
+    const eclean = stripComments(fs.readFileSync(F_ENUMS, 'utf8').replace(/^\uFEFF/, ''));
+    const ei = eclean.search(/enum\s+GAME_CHANGER\b/);
+    if (ei >= 0) {
+      const eo = eclean.indexOf('{', ei), ec = findMatch(eclean, eo);
+      enumIds = [...eclean.slice(eo + 1, ec).matchAll(/\bGC_\w+\b/g)].map(m => m[0]).filter(x => x !== 'GC_COUNT');
+    }
+  }
+  // GC names first: availability rendering (and the selection rules of other GCs) refer to them
+  GC_NAMES = {};
+  for (let k = 1; k < names.length; k++) GC_NAMES[(enumIds && enumIds[k]) || `GC_${k}`] = names[k];
+
+  // Selection rules: ResetGameChangerButtons() — collect every GameChangersAvailableList.emplace_back(GC_x)
+  // together with the enclosing `if (...)` conditions along its path.
+  const fnIdx = clean.indexOf('void __fastcall ResetGameChangerButtons');
+  if (fnIdx < 0) throw new Error('GameChangers.cpp: ResetGameChangerButtons not found');
+  const fob = clean.indexOf('{', fnIdx), fcb = findMatch(clean, fob);
+  const fnBody = clean.slice(fob + 1, fcb);
+  const records = new Map(); // gc id -> array of statements; each statement = array of enclosing conditions
+  function record(gcId, condList) {
+    if (!records.has(gcId)) records.set(gcId, []);
+    records.get(gcId).push(condList);
+  }
+  const emplaceRe = /GameChangersAvailableList\.emplace_back\(\s*(GC_\w+)\s*\)/g;
+  function scan(text, condList) {
+    let i = 0;
+    while (i < text.length) {
+      while (i < text.length && /\s/.test(text[i])) i++;
+      if (i >= text.length) break;
+      if (text.startsWith('if', i) && !/[A-Za-z0-9_]/.test(text[i + 2] || '')) {
+        const p0 = text.indexOf('(', i); let d = 0, p1 = p0;
+        for (; p1 < text.length; p1++) { if (text[p1] === '(') d++; else if (text[p1] === ')') { d--; if (d === 0) break; } }
+        const cond = text.slice(p0 + 1, p1);
+        let j = p1 + 1; while (j < text.length && /\s/.test(text[j])) j++;
+        if (text[j] === '{') {
+          const b0 = j; let bd = 0, b1 = b0;
+          for (; b1 < text.length; b1++) { if (text[b1] === '{') bd++; else if (text[b1] === '}') { bd--; if (bd === 0) break; } }
+          scan(text.slice(b0 + 1, b1), [...condList, cond]);
+          i = b1 + 1;
+        } else {
+          const semi = text.indexOf(';', j); const stmt = text.slice(j, semi < 0 ? text.length : semi + 1);
+          for (const m of stmt.matchAll(emplaceRe)) record(m[1], [...condList, cond]);
+          i = semi < 0 ? text.length : semi + 1;
+        }
+        continue;
+      }
+      const semi = text.indexOf(';', i);
+      const chunk = text.slice(i, semi < 0 ? text.length : semi + 1);
+      for (const m of chunk.matchAll(emplaceRe)) record(m[1], condList);
+      i = semi < 0 ? text.length : semi + 1;
+    }
+  }
+  scan(fnBody, []);
+
+  const list = [];
+  for (let k = 1; k < names.length; k++) {
+    const id = (enumIds && enumIds[k]) || `GC_${k}`;
+    const parts = descs[k].split(/\n{2,}/).map(x => x.trim()).filter(Boolean);
+    let tag = ''; let bodyParts = parts.slice(1);
+    if (bodyParts.length && GC_TAGS.has(bodyParts[0])) { tag = bodyParts[0]; bodyParts = bodyParts.slice(1); }
+    const desc = bodyParts.join('\n\n');
+    const stmts = (records.get(id) || []).filter(c => c.length > 0);
+    const refs = { traits: [], gcs: [], gcReq: [], gcBan: [] };
+    let avail = '';
+    if (stmts.length) {
+      const wrap = list => '(' + list.map(c => '(' + c + ')').join(' && ') + ')';
+      const ast = parseCond(stmts.map(wrap).join(' || '));
+      avail = renderGcAst(ast, 0, true);
+      collectRefs(ast, refs);
+    }
+    list.push({ id, n: k, name: names[k], tag, desc, avail, traits: refs.traits, gcs: refs.gcs });
+  }
+  return list;
+}
+
+/* ====================================================================== */
 /* Assemble data                                                          */
 /* ====================================================================== */
 const NOTES = {
@@ -305,8 +490,11 @@ const NOTES = {
 
 const perksRaw = parseRankArray(F_PERKS, 'Perk Perks[PERKS_COUNT]');
 const synRaw = parseRankArray(F_SYN, 'Perk SynergyPerks[]');
-const availExpr = parseAvailability();
 const traits = parseTraits();
+PARSED_TRAITS = traits;
+// Game changers first: their names are used when rendering availability rules ("not game changer …")
+const gameChangers = parseGameChangers();
+const availExpr = parseAvailability();
 
 // PerksPanelOrder -> categories & order
 const rawPerksFile = fs.readFileSync(F_PERKS, 'utf8').replace(/^\uFEFF/, '');
@@ -329,10 +517,15 @@ const traitsIn = raw => [...new Set((raw || '').match(/TraitId::\w+/g) || [])].m
 function finalize(p, cat) {
   const ex = availExpr[p.id];
   let avail = '';
-  if (ex && ex !== 'true') avail = renderAst(parseCond(ex), 0, true);
+  const refs = { traits: [], gcs: [], gcReq: [], gcBan: [] };
+  if (ex && ex !== 'true') {
+    const ast = parseCond(ex);
+    avail = renderAst(ast, 0, true);
+    collectRefs(ast, refs);
+  }
   const out = {
     id: p.id, name: p.name, desc: p.descLines.join('::'), cat,
-    avail, traits: traitsIn(ex),
+    avail, traits: traitsIn(ex), gcReq: refs.gcReq, gcBan: refs.gcBan,
     ranks: p.ranks,
   };
   if (NOTES[p.id]) out.note = NOTES[p.id];
@@ -362,10 +555,11 @@ const DATA = {
   perks,
   synergies,
   traits,
+  gameChangers,
 };
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(DATA));
 console.log(`Wrote ${OUT}`);
 console.log(`  TH4 v${VERSION} source: ${SRC}`);
-console.log(`  perks: ${perks.length}, synergies: ${synergies.length}, traits: ${Object.keys(traits).length}, rank rows: ${[...perks, ...synergies].reduce((a, p) => a + p.ranks.length, 0)}`);
+console.log(`  perks: ${perks.length}, synergies: ${synergies.length}, traits: ${Object.keys(traits).length}, game changers: ${gameChangers.length}, rank rows: ${[...perks, ...synergies].reduce((a, p) => a + p.ranks.length, 0)}`);
 console.log(`  bytes: ${fs.statSync(OUT).size}`);

@@ -6,6 +6,7 @@ import TopBar from './components/TopBar';
 import BrowsePage from './components/BrowsePage';
 import DetailPage from './components/DetailPage';
 import TraitsPage from './components/TraitsPage';
+import GameChangersPage from './components/GameChangersPage';
 import NotFoundPage from './components/NotFoundPage';
 
 export default function App() {
@@ -43,11 +44,12 @@ export default function App() {
         <Route path="/perk/:id" element={<DetailPage kind="perk" />} />
         <Route path="/synergy/:id" element={<DetailPage kind="synergy" />} />
         <Route path="/traits" element={<TraitsPage />} />
+        <Route path="/game-changers" element={<GameChangersPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <footer className="wrap foot">
         <b>Source:</b> compiled from The Hell 4 v{VERSION} source (<code>PerksData.cpp</code>, <code>SynergyData.cpp</code>,{' '}
-        <code>Perks.cpp</code>, <code>Traits.cpp</code>) as published in{' '}
+        <code>Perks.cpp</code>, <code>Traits.cpp</code>, <code>GameChangers.cpp</code>) as published in{' '}
         <a href="https://github.com/roboserg/the-hell-4-src" target="_blank" rel="noopener noreferrer">
           roboserg/the-hell-4-src
         </a>

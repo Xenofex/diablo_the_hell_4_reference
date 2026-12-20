@@ -7,6 +7,8 @@ const WIDTH_KEY = 'th4-width';
 export default function TopBar() {
   const { pathname } = useLocation();
   const onTraits = pathname.startsWith('/traits');
+  const onGcs = pathname.startsWith('/game-changers');
+  const onBrowse = !onTraits && !onGcs;
 
   // Layout width preference: full viewport width (default) or centred 1240px
   const [fullWidth, setFullWidth] = useState<boolean>(() => {
@@ -37,11 +39,14 @@ export default function TopBar() {
         </Link>
         <div className="top-right">
           <nav className="nav">
-            <Link to="/" className={onTraits ? '' : 'on'}>
+            <Link to="/" className={onBrowse ? 'on' : ''}>
               Browse
             </Link>
             <Link to="/traits" className={onTraits ? 'on' : ''}>
               Traits
+            </Link>
+            <Link to="/game-changers" className={onGcs ? 'on' : ''}>
+              Game Changers
             </Link>
           </nav>
           <button

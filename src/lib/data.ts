@@ -1,5 +1,5 @@
 import raw from '../data/perks.json';
-import type { Category, ClassFilter, ClassGroup, Entry, EntryKind, Rank, ReverseRef, Trait } from '../types';
+import type { Category, ClassFilter, ClassGroup, Entry, EntryKind, GameChanger, Rank, ReverseRef, Trait } from '../types';
 
 export const ALL = 0x7fffffff;
 export const VERSION: string = raw.version;
@@ -47,6 +47,8 @@ interface RawEntry {
   cat: Category;
   avail: string;
   traits: string[];
+  gcReq?: string[];
+  gcBan?: string[];
   note?: string;
   ranks: RawRank[];
 }
@@ -70,7 +72,7 @@ function normalizeRank(r: RawRank): Rank {
   };
 }
 function normalizeEntry(e: RawEntry, kind: EntryKind): Entry {
-  return { ...e, kind, ranks: e.ranks.map(normalizeRank) };
+  return { ...e, gcReq: e.gcReq ?? [], gcBan: e.gcBan ?? [], kind, ranks: e.ranks.map(normalizeRank) };
 }
 
 export const PERKS: Entry[] = (raw.perks as RawEntry[]).map(e => normalizeEntry(e, 'perk'));
@@ -80,6 +82,30 @@ export const TOTAL = ALL_ENTRIES.length;
 
 export const BY_ID: Map<string, Entry> = new Map(ALL_ENTRIES.map(e => [e.id, e]));
 export const TRAITS: Record<string, Trait> = raw.traits as Record<string, Trait>;
+export const GAME_CHANGERS: GameChanger[] = ((raw as { gameChangers?: GameChanger[] }).gameChangers ?? []);
+export const GC_BY_ID: Map<string, GameChanger> = new Map(GAME_CHANGERS.map(g => [g.id, g]));
+
+/** Game changer id -> entries whose availability rule requires it ("game changer X") */
+export const GC_REQ_BY: Map<string, Entry[]> = (() => {
+  const map = new Map<string, Entry[]>();
+  for (const e of ALL_ENTRIES) for (const id of e.gcReq) {
+    let arr = map.get(id);
+    if (!arr) map.set(id, (arr = []));
+    arr.push(e);
+  }
+  return map;
+})();
+
+/** Game changer id -> entries whose availability rule forbids it ("not game changer X") */
+export const GC_BAN_BY: Map<string, Entry[]> = (() => {
+  const map = new Map<string, Entry[]>();
+  for (const e of ALL_ENTRIES) for (const id of e.gcBan) {
+    let arr = map.get(id);
+    if (!arr) map.set(id, (arr = []));
+    arr.push(e);
+  }
+  return map;
+})();
 
 /** Reverse dependency index: entry id -> list of entries that require it */
 export const REQUIRED_BY: Map<string, ReverseRef[]> = (() => {
