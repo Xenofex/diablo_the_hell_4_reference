@@ -81,7 +81,8 @@ export default function BrowsePage() {
             {filters.clvl != null ? ' · at clvl ' + filters.clvl : ''}
           </div>
           <div className="hint">
-            Click a row for ranks &amp; requirements · ✓ = class can take it (dim ✓ = only some ranks) · hover a ✓ for details
+            Click a row for the full table · R1–R10 = value of each rank (hover for clvl, effect &amp; requirements) · More = hidden ranks ·
+            ✓ = class can take it (dim ✓ = only some ranks)
           </div>
         </div>
         {items.length === 0 ? (

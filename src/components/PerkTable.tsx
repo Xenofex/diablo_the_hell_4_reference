@@ -1,6 +1,6 @@
 import { Fragment, useLayoutEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import type { ClassFilter, Entry } from '../types';
+import type { ClassFilter, Entry, Rank } from '../types';
 import { bestRank, CAT_LABEL, CLASSES, classCoverage, GROUPS, type ClassCoverage } from '../lib/data';
 import { effectText, reqPlain, templateText } from '../lib/format';
 import type { SortMode } from '../lib/filters';
@@ -8,6 +8,9 @@ import Pills from './Pills';
 
 /** Matrix container scroll positions, remembered per history entry (location.key) */
 const scrollPositions = new Map<string, { top: number; left: number }>();
+
+/** Number of rank columns shown on the front page; the rest are behind the "More" column */
+export const RANK_COLS = 10;
 
 const GROUP_LABEL: Record<string, string> = {
   DEFENSIVE: 'Defensive perks',
@@ -42,6 +45,16 @@ function cellTitle(e: Entry, ci: number, clvl: number | null, cov: ClassCoverage
   return t;
 }
 
+const placeholderCount = (e: Entry) => (e.desc.match(/%i/g) || []).length;
+
+/** Values shown in a rank cell: the substituted numbers, or null for "✓" (no numeric value in the description) */
+function rankValues(e: Entry, r: Rank): string[] | null {
+  const ph = placeholderCount(e);
+  if (!ph) return null;
+  const vals = r.values.slice(0, ph).map(String);
+  return vals.length ? vals : null;
+}
+
 export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -59,6 +72,7 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
   const selected = cf.id !== 'all';
   const hlCol = (ci: number) => selected && (cf.mask & (1 << ci)) !== 0;
   const groupStart = new Set(GROUPS.map(g => g.members[0]));
+  const colCount = 2 + RANK_COLS + 1 + CLASSES.length;
 
   // category separator rows when sorting in panel order
   const sepCounts = new Map<string, number>();
@@ -68,15 +82,28 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
   let prevGroup = '';
 
   return (
-    <div className="matrix-wrap" ref={wrapRef} onScroll={ev => {
-      const el = ev.currentTarget;
-      scrollPositions.set(location.key, { top: el.scrollTop, left: el.scrollLeft });
-    }}>
+    <div
+      className="matrix-wrap"
+      ref={wrapRef}
+      onScroll={ev => {
+        const el = ev.currentTarget;
+        scrollPositions.set(location.key, { top: el.scrollTop, left: el.scrollLeft });
+      }}
+    >
       <table className={'matrix' + (selected ? ' has-sel' : '')}>
         <thead>
           <tr className="h1">
             <th className="col-name" rowSpan={2}>
               Perk / Synergy
+            </th>
+            <th className="col-desc" rowSpan={2}>
+              Description
+            </th>
+            <th className="grp grp-ranks" colSpan={RANK_COLS}>
+              Ranks
+            </th>
+            <th className="grp grp-more" rowSpan={2} title="Ranks after R10 are hidden — click a row for the full table">
+              More
             </th>
             {GROUPS.map(g => (
               <th key={g.label} colSpan={g.members.length} className={'grp' + (selected && (cf.mask & g.bits) !== 0 ? ' hl' : '')}>
@@ -85,6 +112,11 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
             ))}
           </tr>
           <tr className="h2">
+            {Array.from({ length: RANK_COLS }, (_, i) => (
+              <th key={i} className={'col-rk' + (i === 0 ? ' grp-start' : '')}>
+                R{i + 1}
+              </th>
+            ))}
             {CLASSES.map((c, ci) => (
               <th
                 key={ci}
@@ -104,13 +136,14 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
             const group = groupOf(e);
             const sep = sort === 'panel' && group !== prevGroup;
             prevGroup = group;
-            const br = cf.bit != null ? bestRank(e, clvl, cf) : -1;
+            const br = bestRank(e, clvl, cf);
             const to = `/${e.kind}/${encodeURIComponent(e.id)}${ctxQuery}`;
+            const more = e.ranks.length - RANK_COLS;
             return (
               <Fragment key={e.id}>
                 {sep && (
                   <tr className="sep">
-                    <td colSpan={1 + CLASSES.length}>
+                    <td colSpan={colCount}>
                       <span className="sep-label">
                         {GROUP_LABEL[group] ?? group} <em>{sepCounts.get(group)}</em>
                       </span>
@@ -130,20 +163,6 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
                         {e.name}
                       </Link>
                       <span className={'chip cat-' + e.cat}>{CAT_LABEL[e.cat] ?? e.cat}</span>
-                      {cf.bit != null &&
-                        clvl != null &&
-                        (br >= 0 ? (
-                          <span
-                            className="now-badge"
-                            title={`clvl ${clvl}: ${effectText(e, e.ranks[br])}${reqPlain(e.ranks[br]) ? ' — ' + reqPlain(e.ranks[br]) : ''}`}
-                          >
-                            R{br + 1} @ {clvl}
-                          </span>
-                        ) : (
-                          <span className="now-badge none" title="No rank open to this class at this level">
-                            none
-                          </span>
-                        ))}
                     </div>
                     <div className="nm-meta">
                       {e.ranks.length} rank{e.ranks.length > 1 ? 's' : ''} · clvl {first.clvl}–{last.clvl}
@@ -153,6 +172,53 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
                         <Pills avail={e.avail} />
                       </div>
                     )}
+                  </td>
+                  <td className="col-desc">
+                    <span title={templateText(e)}>{templateText(e)}</span>
+                  </td>
+                  {Array.from({ length: RANK_COLS }, (_, i) => {
+                    const r = e.ranks[i];
+                    if (!r) return <td key={i} className="rk void" />;
+                    const allowed = cf.bit == null || (r.mask & cf.bit) !== 0;
+                    const isNow = i === br;
+                    const cls = [
+                      'rk',
+                      isNow ? 'now' : '',
+                      cf.bit != null && !allowed ? 'no-class' : '',
+                      clvl != null && r.clvl > clvl ? 'above' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ');
+                    const vals = rankValues(e, r);
+                    const req = reqPlain(r);
+                    const title =
+                      `R${i + 1} · clvl ${r.clvl} — ${effectText(e, r)}` +
+                      (req ? ` · needs ${req}` : '') +
+                      (cf.bit != null && !allowed ? ` · not open to ${cf.label}` : '');
+                    return (
+                      <td key={i} className={cls} title={title}>
+                        {vals ? (
+                          vals.map((v, j) => (
+                            <span className="v" key={j}>
+                              {v}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="mk-yes">✓</span>
+                        )}
+                      </td>
+                    );
+                  })}
+                  <td
+                    className={'rk more' + (br >= RANK_COLS ? ' now' : '')}
+                    title={
+                      more > 0
+                        ? `${more} more rank${more > 1 ? 's' : ''} (R${RANK_COLS + 1}–R${e.ranks.length}) — click to open the full rank table` +
+                          (br >= RANK_COLS ? ` · latest unlocked: R${br + 1} (clvl ${e.ranks[br].clvl})` : '')
+                        : undefined
+                    }
+                  >
+                    {more > 0 ? '+' + more : ''}
                   </td>
                   {CLASSES.map((_, ci) => {
                     const n = cov.count[ci];

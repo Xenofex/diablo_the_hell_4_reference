@@ -19,13 +19,22 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
 
 ## What's inside
 
-- **Browse** (`#/`) — all 287 entries (203 perks + 84 synergies) as a class matrix table: one row per entry, sticky name
-  column, and one column per subclass (31) grouped under the 6 base classes. `✓` = the class can take it, dim `✓` = only
-  some ranks; hover a `✓` for the rank range and the latest rank at your clvl. Category separator rows appear in panel order.
-  Clicking a row (or its name link) opens the detail page. Filters live in the URL so they survive Back/Forward and can be
-  shared: `#/?cls=0&cat=OFFENSIVE&only=1&clvl=19&q=crit` (`cls`: `all` | `g0`..`g5` whole base class | `0`..`30` subclass;
-  `clvl=` empty means "no level"). When a class (or base class) filter is active its columns are highlighted; with a single
-  class selected each row shows its latest unlocked rank (`R9 @ 19`). Table scroll position is remembered per history entry.
+- **Browse** (`#/`) — all 287 entries (203 perks + 84 synergies) as a wide matrix table. Columns, left to right:
+  - **Perk / Synergy** (sticky): name link, category/synergy chip, `N ranks · clvl a–b`, and trait/GC availability pills.
+  - **Description** (sticky): the effect template with `X` placeholders, e.g. `+X points to damage in melee combat`.
+  - **Ranks R1–R10**: the value of each rank (multi-value descriptions stack their numbers; descriptions without `%i`
+    show `✓`). A cell is highlighted when it is the latest rank unlocked at `Your clvl` (for the selected class, when a single
+    class is chosen); ranks above your clvl are dimmed and ranks not open to the selected class are struck through. Hover a
+    rank cell for `R# · clvl · full effect · requirements`.
+  - **More**: `+N` = how many ranks are hidden after R10 (click the row for the full table); highlighted if your latest
+    unlocked rank is among the hidden ones.
+  - **Class columns** (31, grouped under the 6 base classes): `✓` = the class can take it, dim `✓` = only some ranks; hover
+    for the rank range and the latest rank at your clvl. An active class / base-class filter highlights its columns and dims
+    the rest.
+  Category separator rows appear in panel order. Clicking a row (or its name link) opens the detail page. Filters live in the
+  URL so they survive Back/Forward and can be shared: `#/?cls=0&cat=OFFENSIVE&only=1&clvl=19&q=crit` (`cls`: `all` |
+  `g0`..`g5` whole base class | `0`..`30` subclass; `clvl=` empty means "no level"). Table scroll position (vertical and
+  horizontal) is remembered per history entry.
 - **Detail** (`#/perk/:id`, `#/synergy/:id`) — description, per-rank table (`Rank | Clvl | Classes | Requires | Effect`),
   highlighted "your rank" at the carried `cls`/`clvl` context, trait/GC availability rules, prerequisites (clickable) and
   reverse dependencies ("Required by"). Child links carry `?cls=…&clvl=…` so the context stays while jumping around.
