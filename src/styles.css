@@ -17,7 +17,7 @@ body{
 }
 a{color:var(--gold); text-decoration:none}
 a:hover{color:var(--gold2)}
-.wrap{max-width:1180px; margin:0 auto; padding:0 18px}
+.wrap{max-width:1240px; margin:0 auto; padding:0 18px}
 .muted{color:var(--muted)}
 .dim{color:var(--dim)}
 code,.pid{font-family:var(--mono); font-size:12px; color:var(--muted); background:rgba(255,255,255,.04); border:1px solid var(--line); padding:1px 6px; border-radius:5px}
@@ -64,23 +64,61 @@ code,.pid{font-family:var(--mono); font-size:12px; color:var(--muted); backgroun
 .hint{font-size:12.5px; color:var(--dim)}
 .hint kbd{font:600 11px var(--mono); border:1px solid var(--line2); border-bottom-width:2px; border-radius:4px; padding:0 5px; color:var(--muted); background:var(--panel)}
 
-/* ---------- cards ---------- */
-.grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(310px,1fr)); gap:12px; padding-bottom:36px}
-.card{
-  position:relative; background:linear-gradient(180deg, var(--panel), #14110d); border:1px solid var(--line); border-radius:11px;
-  padding:13px 14px 12px; cursor:pointer; outline:none; transition:border-color .12s, transform .12s, box-shadow .12s;
-  display:flex; flex-direction:column; gap:6px;
+/* ---------- matrix table (browse) ---------- */
+.matrix-wrap{
+  height:calc(100vh - 188px); min-height:380px; overflow:auto; margin-bottom:24px;
+  border:1px solid var(--line); border-radius:10px; background:var(--panel);
+  scrollbar-color:#4d3b25 #14110d;
 }
-.card:hover,.card:focus-visible{border-color:#7a5e2f; transform:translateY(-1px); box-shadow:0 8px 22px rgba(0,0,0,.35), 0 0 0 1px rgba(220,174,82,.12)}
-.card-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
-.card h3{margin:0; font:700 17px/1.25 var(--serif); color:#f4e4be; letter-spacing:.2px}
-.card .desc{margin:0; color:var(--muted); font-size:13.5px; line-height:1.45}
-.card .meta{font-size:12.5px; color:var(--dim)}
-.card .meta b{color:var(--muted); font-weight:600}
-.card .now{font-size:12.5px; color:#cbb27a; background:rgba(220,174,82,.07); border:1px solid rgba(220,174,82,.18); border-radius:7px; padding:4px 8px}
-.card .now.none{color:var(--muted); background:rgba(255,255,255,.02); border-color:var(--line)}
-.card .pills{display:flex; flex-wrap:wrap; gap:5px; margin-top:2px}
-.card .foot{margin-top:auto; padding-top:6px; font-size:12px; color:var(--dim); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap}
+table.matrix{border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; font-size:13px}
+table.matrix th,table.matrix td{padding:0}
+table.matrix thead th{
+  position:sticky; z-index:2; background:var(--panel2); color:var(--muted);
+  font:700 10.5px/1.1 var(--sans); letter-spacing:.5px; text-transform:uppercase;
+  border-bottom:1px solid var(--line2);
+}
+table.matrix thead tr.h1 th{top:0; height:27px; vertical-align:middle; text-align:center; white-space:nowrap}
+table.matrix thead tr.h2 th{top:27px; height:116px; vertical-align:bottom; padding:4px 0 7px; border-bottom:1px solid var(--line2)}
+table.matrix thead tr.h1 th.col-name{text-align:left}
+table.matrix thead th.col-name{
+  left:0; z-index:5; text-align:left; padding:0 12px; min-width:300px; width:300px; max-width:300px;
+  border-right:1px solid var(--line2); color:var(--gold); font-size:11px; letter-spacing:.7px;
+  background:linear-gradient(180deg,#241c14,#1d1712);
+}
+table.matrix thead th.grp{border-left:1px solid var(--line2); color:#d9c08a; letter-spacing:.8px}
+table.matrix thead th.grp.hl{color:var(--gold2); background:linear-gradient(180deg,#33271a,#2a2014)}
+table.matrix thead th.col-cls{width:28px; min-width:28px; max-width:28px; border-left:1px solid rgba(51,41,29,.55); font-weight:600; letter-spacing:.1px; text-transform:none; font-size:11.5px}
+table.matrix thead th.col-cls.grp-start{border-left:1px solid var(--line2)}
+.rot{display:inline-block; writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; line-height:1}
+table.matrix thead th.col-cls.hl{color:var(--gold2); background:linear-gradient(180deg,#33271a,#2a2014)}
+table.matrix tbody td{border-bottom:1px solid rgba(51,41,29,.5)}
+table.matrix tbody tr.mrow{cursor:pointer}
+table.matrix tbody tr.mrow:hover td{background:#1d1813}
+table.matrix td.col-name{
+  position:sticky; left:0; z-index:1; background:var(--panel);
+  padding:6px 12px; border-right:1px solid var(--line2);
+}
+table.matrix tbody tr.mrow:hover td.col-name{background:#1d1813}
+table.matrix .nm-line{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+table.matrix a.nm{font:700 15px/1.25 var(--serif); color:#f4e4be; letter-spacing:.2px}
+table.matrix a.nm:hover{color:var(--gold2)}
+table.matrix .nm-line .chip{font-size:9px; padding:1px 6px}
+table.matrix .nm-meta{font-size:11.5px; color:var(--dim); margin-top:1px}
+table.matrix .nm-pills{margin-top:4px}
+table.matrix .nm-pills .pill{font-size:10px; padding:0 5px; border-radius:4px}
+table.matrix td.cc{width:28px; min-width:28px; max-width:28px; text-align:center; vertical-align:middle; border-left:1px solid rgba(51,41,29,.55)}
+table.matrix td.cc.grp-start{border-left:1px solid var(--line2)}
+table.matrix td.cc.hl{background:rgba(220,174,82,.075)}
+table.matrix tbody tr.mrow:hover td.cc.hl{background:rgba(220,174,82,.11)}
+.mk{display:inline-block; font:700 13px/1 var(--sans); color:var(--gold)}
+.mk.part{color:#847763}
+table.matrix.has-sel td.cc:not(.hl) .mk{opacity:.2}
+table.matrix.has-sel thead th.col-cls:not(.hl) .rot{color:var(--dim); opacity:.75}
+table.matrix tr.sep td{background:#15110d; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:5px 0}
+table.matrix tr.sep .sep-label{position:sticky; left:12px; display:inline-flex; align-items:baseline; gap:8px; font:700 10.5px/1.2 var(--sans); letter-spacing:1px; text-transform:uppercase; color:var(--gold); white-space:nowrap}
+table.matrix tr.sep .sep-label em{font-style:normal; color:var(--dim); font-weight:600; letter-spacing:.3px}
+.now-badge{display:inline-block; padding:1px 6px; border-radius:999px; background:var(--gold); color:#1b1308; font:700 9.5px/1.5 var(--sans); letter-spacing:.4px; white-space:nowrap}
+.now-badge.none{background:transparent; border:1px dashed var(--line2); color:var(--muted)}
 
 /* ---------- chips & pills ---------- */
 .chip{display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; border:1px solid; white-space:nowrap}
@@ -147,7 +185,6 @@ table.ranks tr.now td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .rev-item a{font-weight:600}
 .stat{display:inline-block; padding:0 5px; border-radius:5px; background:rgba(255,255,255,.045); color:#cbbfa6; font-family:var(--mono); font-size:12px}
 .pills{display:flex; flex-wrap:wrap; gap:5px}
-.card .pills{margin-top:2px; gap:4px}
 .empty{border:1px dashed var(--line2); border-radius:12px; padding:36px 20px; text-align:center; color:var(--muted); margin-bottom:40px}
 .empty b{color:var(--text); display:block; font:700 18px var(--serif); margin-bottom:4px}
 .btn{border:1px solid var(--line2); background:var(--panel); color:var(--text); border-radius:8px; padding:7px 13px; cursor:pointer; font:600 13px var(--sans)}
@@ -173,6 +210,6 @@ tr.rulecount{white-space:nowrap; color:var(--dim); text-align:right; font-family
 /* ---------- React app additions ---------- */
 #root{min-height:100vh; display:flex; flex-direction:column}
 main.wrap{flex:1; width:100%}
-a.card{color:inherit; text-decoration:none}
 .note-line{margin-top:8px; font-size:13px; color:#e7c680}
 .nav a.on{color:var(--gold2)}
+@media (max-width:700px){ .matrix-wrap{height:70vh} }

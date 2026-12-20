@@ -19,10 +19,13 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
 
 ## What's inside
 
-- **Browse** (`#/`) — all 287 entries (203 perks + 84 synergies) as cards, in in-game panel order.
-  Filters live in the URL so they survive Back/Forward and can be shared:
-  `#/?cls=0&cat=OFFENSIVE&only=1&clvl=19&q=crit` (`cls`: `all` | `g0`..`g5` whole base class | `0`..`30` subclass;
-  `clvl=` empty means "no level").
+- **Browse** (`#/`) — all 287 entries (203 perks + 84 synergies) as a class matrix table: one row per entry, sticky name
+  column, and one column per subclass (31) grouped under the 6 base classes. `✓` = the class can take it, dim `✓` = only
+  some ranks; hover a `✓` for the rank range and the latest rank at your clvl. Category separator rows appear in panel order.
+  Clicking a row (or its name link) opens the detail page. Filters live in the URL so they survive Back/Forward and can be
+  shared: `#/?cls=0&cat=OFFENSIVE&only=1&clvl=19&q=crit` (`cls`: `all` | `g0`..`g5` whole base class | `0`..`30` subclass;
+  `clvl=` empty means "no level"). When a class (or base class) filter is active its columns are highlighted; with a single
+  class selected each row shows its latest unlocked rank (`R9 @ 19`). Table scroll position is remembered per history entry.
 - **Detail** (`#/perk/:id`, `#/synergy/:id`) — description, per-rank table (`Rank | Clvl | Classes | Requires | Effect`),
   highlighted "your rank" at the carried `cls`/`clvl` context, trait/GC availability rules, prerequisites (clickable) and
   reverse dependencies ("Required by"). Child links carry `?cls=…&clvl=…` so the context stays while jumping around.
@@ -67,12 +70,12 @@ src/
   data/perks.json           generated data (imported at build time)
   types.ts                  Rank / Entry / Trait / ClassFilter types
   lib/
-    data.ts                 normalised data, class masks, base class groups, BY_ID, REQUIRED_BY, TRAIT_USE, bestRank()
+    data.ts                 normalised data, class masks, base class groups, BY_ID, REQUIRED_BY, TRAIT_USE, bestRank(), classCoverage()
     format.ts               fmtMask, effectText, templateText, reqPlain, haystack (search)
     filters.ts              URL search-param <-> filter state, detail context (?cls=&clvl=)
-    useScrollRestoration.ts per-history-entry scroll memory
+    useScrollRestoration.ts per-history-entry window scroll memory
   components/
-    TopBar.tsx  FilterBar.tsx  BrowsePage.tsx  PerkCard.tsx  Pills.tsx
+    TopBar.tsx  FilterBar.tsx  BrowsePage.tsx  PerkTable.tsx  Pills.tsx
     DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  NotFoundPage.tsx
   App.tsx                   routes + footer
   main.tsx                  HashRouter bootstrap

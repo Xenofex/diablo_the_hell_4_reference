@@ -5,7 +5,7 @@ import { bestRank, classFilter, PERKS, SYNERGIES, TOTAL } from '../lib/data';
 import { buildContextQuery, readListFilters, writeListFilters, type ListFilters } from '../lib/filters';
 import { haystack } from '../lib/format';
 import FilterBar from './FilterBar';
-import PerkCard from './PerkCard';
+import PerkTable from './PerkTable';
 
 export default function BrowsePage() {
   const [sp, setSp] = useSearchParams();
@@ -80,7 +80,9 @@ export default function BrowsePage() {
             {cf.id !== 'all' ? ' · ' + cf.label : ''}
             {filters.clvl != null ? ' · at clvl ' + filters.clvl : ''}
           </div>
-          <div className="hint">Click a card for ranks &amp; requirements · requirement names are links</div>
+          <div className="hint">
+            Click a row for ranks &amp; requirements · ✓ = class can take it (dim ✓ = only some ranks) · hover a ✓ for details
+          </div>
         </div>
         {items.length === 0 ? (
           <div className="empty">
@@ -88,11 +90,7 @@ export default function BrowsePage() {
             Try clearing the search, class, category or “Only available”.
           </div>
         ) : (
-          <div className="grid">
-            {items.map(e => (
-              <PerkCard key={e.id} e={e} clvl={filters.clvl} cf={cf} ctxQuery={ctxQuery} />
-            ))}
-          </div>
+          <PerkTable items={items} cf={cf} clvl={filters.clvl} ctxQuery={ctxQuery} sort={filters.sort} />
         )}
       </main>
     </>

@@ -133,3 +133,33 @@ export function bestRank(e: Entry, clvl: number | null, cf: ClassFilter): number
   }
   return best;
 }
+
+export interface ClassCoverage {
+  total: number;
+  /** per class index: how many ranks allow the class, and the first/last such rank index (-1 = none) */
+  count: number[];
+  first: number[];
+  last: number[];
+}
+const coverageCache = new WeakMap<Entry, ClassCoverage>();
+/** Per-class availability across all ranks of an entry (used by the browse matrix) */
+export function classCoverage(e: Entry): ClassCoverage {
+  let cov = coverageCache.get(e);
+  if (!cov) {
+    const count = new Array<number>(CLASSES.length).fill(0);
+    const first = new Array<number>(CLASSES.length).fill(-1);
+    const last = new Array<number>(CLASSES.length).fill(-1);
+    e.ranks.forEach((r, i) => {
+      for (let c = 0; c < CLASSES.length; c++) {
+        if (r.mask & (1 << c)) {
+          count[c]++;
+          if (first[c] < 0) first[c] = i;
+          last[c] = i;
+        }
+      }
+    });
+    cov = { total: e.ranks.length, count, first, last };
+    coverageCache.set(e, cov);
+  }
+  return cov;
+}
