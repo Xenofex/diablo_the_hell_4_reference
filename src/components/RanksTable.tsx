@@ -23,7 +23,9 @@ export default function RanksTable({ e, cf, clvl, br, ctxQuery }: Props) {
               <th>Rank</th>
               <th>Clvl</th>
               {vary && <th>Classes</th>}
-              <th>Requires</th>
+              <th title="Prerequisite perks must be at least the shown level (points invested) before this rank can be bought. Stat minimums use base stats.">
+                Requires
+              </th>
               <th>Effect</th>
             </tr>
           </thead>
@@ -64,11 +66,16 @@ export default function RanksTable({ e, cf, clvl, br, ctxQuery }: Props) {
           </tbody>
         </table>
       </div>
-      {cf.bit != null && (
-        <div className="hint" style={{ marginTop: 6 }}>
-          Rows marked ✕ are not open to {cf.label} at that rank. Struck-through effect = class-locked.
-        </div>
-      )}
+      <div className="hint" style={{ marginTop: 6 }}>
+        Requires: <b>Perk ≥ N</b> = at least N points in that perk (click the name to jump) · <b>lvl ≥ N</b> = spell level ·{' '}
+        <b>STR/DEX/MAG/VIT ≥ N</b> = base stat minimum.
+        {cf.bit != null && (
+          <>
+            {' '}
+            Rows marked ✕ are not open to {cf.label} at that rank (struck-through effect = class-locked).
+          </>
+        )}
+      </div>
     </>
   );
 }

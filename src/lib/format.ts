@@ -58,11 +58,6 @@ export function effectText(e: Entry, r: Rank): string {
   return t.replace(/%%/g, '%').replace(/::/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-/** True if the rank has any prerequisite (perk ranks, spell levels or base stat minimums) */
-export function hasReqs(r: Rank): boolean {
-  return r.perkReqs.length > 0 || r.spellReqs.length > 0 || !!(r.s || r.d || r.m || r.v);
-}
-
 /** Plain-text requirement list, e.g. "Slayer at least level 6, Willpower at least level 6, base DEX at least 50" */
 export function reqPlain(r: Rank): string {
   const parts: string[] = [];

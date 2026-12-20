@@ -40,13 +40,14 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
   below the top bar while scrolling, and the name + description columns stick to the left when the page scrolls horizontally
   (top bar, filter bar and footer are pinned horizontally via the `--sx` CSS variable). Page scroll position (vertical and
   horizontal) is remembered per history entry.
-- **Detail** (`#/perk/:id`, `#/synergy/:id`) — description, a **Prerequisites** table listing for each rank that has any
-  what it requires in words ("Slayer at least level 6 · Willpower at least level 6", "Fury spell at least level 4",
-  "base STR at least 75"; perk names are clickable; ranks with no requirements say so), the per-rank table
-  (`Rank | Clvl | Classes | Requires | Effect`, where the `Requires` column shows the compact form `Slayer ≥ 6`), the
-  highlighted "your rank" at the carried `cls`/`clvl` context, trait/GC availability rules, and reverse dependencies
-  ("Required by" — which entries need this perk, at which rank and at what minimum level). Child links carry
-  `?cls=…&clvl=…` so the context stays while jumping around.
+- **Detail** (`#/perk/:id`, `#/synergy/:id`) — description and the per-rank table (`Rank | Clvl | Classes | Requires | Effect`).
+  The `Requires` column carries each rank's prerequisites: prerequisite perk names are clickable links followed by the minimum
+  level they must have (`Slayer ≥ 6` = at least 6 points in Slayer; hover text spells it out, e.g. "requires Slayer at least
+  level 6"), plus spell levels (`Fury lvl ≥ 1`) and base stat minimums (`STR ≥ 60`); a legend under the table explains the
+  notation. Also: the highlighted "your rank" at the carried `cls`/`clvl` context (whose "Requirements of this rank" line
+  spells the prerequisites out in words), trait/GC availability rules, and reverse dependencies ("Required by" — which
+  entries need this perk, at which rank and at what minimum level). Child links carry `?cls=…&clvl=…` so the context stays
+  while jumping around.
 - **Traits** (`#/traits`) — all traits from `Traits.cpp` with benefit / penalty / classes and how many availability rules use them.
 - **Layout**: the app fills the viewport width by default (no max-width cap, so the wide table uses the whole screen). The
   **Full width** toggle in the top bar switches to a centred 1240px column and back; the choice is saved in `localStorage`
