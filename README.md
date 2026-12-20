@@ -39,6 +39,9 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
   highlighted "your rank" at the carried `cls`/`clvl` context, trait/GC availability rules, prerequisites (clickable) and
   reverse dependencies ("Required by"). Child links carry `?cls=…&clvl=…` so the context stays while jumping around.
 - **Traits** (`#/traits`) — all traits from `Traits.cpp` with benefit / penalty / classes and how many availability rules use them.
+- **Layout**: the app fills the viewport width by default (no max-width cap, so the wide table uses the whole screen). The
+  **Full width** toggle in the top bar switches to a centred 1240px column and back; the choice is saved in `localStorage`
+  (`th4-width`: `full` | `fixed`, default `full`).
 
 Rules encoded in the data: perk points = `clvl − 1`, synergy points = `clvl / 5`, 1 point per rank, no respec, per-rank values
 are absolute, stat requirements are base stats.

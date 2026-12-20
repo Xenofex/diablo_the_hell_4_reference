@@ -17,14 +17,15 @@ body{
 }
 a{color:var(--gold); text-decoration:none}
 a:hover{color:var(--gold2)}
-.wrap{max-width:1240px; margin:0 auto; padding:0 18px}
+.wrap{width:100%; max-width:1240px; margin:0 auto; padding:0 18px}
+body.full-width .wrap{max-width:none}
 .muted{color:var(--muted)}
 .dim{color:var(--dim)}
 code,.pid{font-family:var(--mono); font-size:12px; color:var(--muted); background:rgba(255,255,255,.04); border:1px solid var(--line); padding:1px 6px; border-radius:5px}
 
 /* ---------- top bar ---------- */
 .topbar{position:sticky; top:0; z-index:20; background:rgba(12,10,8,.88); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
-.topbar-inner{display:flex; align-items:center; justify-content:space-between; height:60px; gap:16px}
+.topbar-inner{display:flex; align-items:center; justify-content:space-between; height:60px; gap:12px}
 .brand{display:flex; align-items:center; gap:12px; color:var(--text)}
 .brand:hover{color:var(--text)}
 .brand-mark{
@@ -38,6 +39,13 @@ code,.pid{font-family:var(--mono); font-size:12px; color:var(--muted); backgroun
 .nav a{padding:7px 14px; border-radius:8px; color:var(--muted); font-weight:600; font-size:14px; border:1px solid transparent}
 .nav a:hover{color:var(--text); background:var(--panel)}
 .nav a.on{color:var(--gold2); border-color:var(--line2); background:var(--panel2)}
+.top-right{display:flex; align-items:center; gap:10px}
+.width-toggle{display:inline-flex; align-items:center; gap:7px; padding:6px 11px; border-radius:8px; border:1px solid var(--line2); background:var(--panel); color:var(--muted); font:600 12.5px var(--sans); cursor:pointer; white-space:nowrap}
+.width-toggle:hover{color:var(--text); border-color:#7a5e2f}
+.width-toggle .wt-box{width:12px; height:12px; border-radius:3px; border:1px solid var(--line2); background:transparent; display:inline-block; position:relative; flex:none}
+.width-toggle.on{color:var(--gold2); border-color:#5d4520; background:rgba(220,174,82,.08)}
+.width-toggle.on .wt-box{background:var(--gold); border-color:var(--gold)}
+.width-toggle.on .wt-box::after{content:""; position:absolute; left:2.5px; top:-1px; width:4px; height:8px; border:solid #1b1308; border-width:0 2px 2px 0; transform:rotate(40deg)}
 
 /* ---------- controls ---------- */
 .controls{border-bottom:1px solid var(--line); background:linear-gradient(180deg, rgba(24,20,16,.85), rgba(16,13,10,.6))}
@@ -241,6 +249,7 @@ tr.rulecount{white-space:nowrap; color:var(--dim); text-align:right; font-family
 @media (max-width:640px){
   .topbar-inner{height:54px}
   .brand-text small{display:none}
+  .width-toggle .wt-label{display:none}
   .detail-head h2{font-size:25px}
   .controls-inner{padding:10px 0}
 }

@@ -1,9 +1,30 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { VERSION } from '../lib/data';
+
+const WIDTH_KEY = 'th4-width';
 
 export default function TopBar() {
   const { pathname } = useLocation();
   const onTraits = pathname.startsWith('/traits');
+
+  // Layout width preference: full viewport width (default) or centred 1240px
+  const [fullWidth, setFullWidth] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(WIDTH_KEY) !== 'fixed';
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    document.body.classList.toggle('full-width', fullWidth);
+    try {
+      localStorage.setItem(WIDTH_KEY, fullWidth ? 'full' : 'fixed');
+    } catch {
+      /* storage unavailable (private mode etc.) — layout still toggles for this session */
+    }
+  }, [fullWidth]);
+
   return (
     <header className="topbar">
       <div className="wrap topbar-inner">
@@ -14,14 +35,26 @@ export default function TopBar() {
             <small>Perk &amp; Synergy Database · v{VERSION} source</small>
           </span>
         </Link>
-        <nav className="nav">
-          <Link to="/" className={onTraits ? '' : 'on'}>
-            Browse
-          </Link>
-          <Link to="/traits" className={onTraits ? 'on' : ''}>
-            Traits
-          </Link>
-        </nav>
+        <div className="top-right">
+          <nav className="nav">
+            <Link to="/" className={onTraits ? '' : 'on'}>
+              Browse
+            </Link>
+            <Link to="/traits" className={onTraits ? 'on' : ''}>
+              Traits
+            </Link>
+          </nav>
+          <button
+            type="button"
+            className={'width-toggle' + (fullWidth ? ' on' : '')}
+            onClick={() => setFullWidth(v => !v)}
+            aria-pressed={fullWidth}
+            title={fullWidth ? 'Layout: full width — click for centred 1240px' : 'Layout: centred 1240px — click for full width'}
+          >
+            <span className="wt-box" aria-hidden="true" />
+            <span className="wt-label">Full width</span>
+          </button>
+        </div>
       </div>
     </header>
   );
