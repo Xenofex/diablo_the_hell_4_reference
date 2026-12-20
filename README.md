@@ -20,7 +20,9 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
 ## What's inside
 
 - **Browse** (`#/`) — all 287 entries (203 perks + 84 synergies) as a wide matrix table. Columns, left to right:
-  - **Perk / Synergy** (sticky): name link, category/synergy chip, `N ranks · clvl a–b`, and trait/GC availability pills.
+  - **Perk / Synergy** (sticky, 226px): name link, category/synergy chip, `N ranks · clvl a–b`, and pills for the positive
+    availability requirements only (e.g. `trait Kamikaze`, `single-player`, `game changer Night Kin`). Negative `not …`
+    restrictions stay on the detail page to keep the column compact.
   - **Description** (sticky): the effect template with `X` placeholders, e.g. `+X points to damage in melee combat`.
   - **Ranks R1–R10**: the value of each rank (multi-value descriptions stack their numbers; descriptions without `%i`
     show `✓`). A cell is highlighted when it is the latest rank unlocked at `Your clvl` (for the selected class, when a single

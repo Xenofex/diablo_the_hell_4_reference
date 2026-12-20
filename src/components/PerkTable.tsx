@@ -118,6 +118,12 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
             const br = bestRank(e, clvl, cf);
             const to = `/${e.kind}/${encodeURIComponent(e.id)}${ctxQuery}`;
             const more = e.ranks.length - RANK_COLS;
+            // Name column only shows positive requirements (traits / game changers / modes you need);
+            // negative "not …" restrictions are kept on the detail page to keep this column compact.
+            const posAvail = e.avail
+              .split('; ')
+              .filter(p => p && !/^not /.test(p))
+              .join('; ');
             return (
               <Fragment key={e.id}>
                 {sep && (
@@ -146,9 +152,9 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
                     <div className="nm-meta">
                       {e.ranks.length} rank{e.ranks.length > 1 ? 's' : ''} · clvl {first.clvl}–{last.clvl}
                     </div>
-                    {e.avail && (
+                    {posAvail && (
                       <div className="nm-pills">
-                        <Pills avail={e.avail} />
+                        <Pills avail={posAvail} />
                       </div>
                     )}
                   </td>
