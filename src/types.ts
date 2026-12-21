@@ -88,3 +88,61 @@ export interface ReverseRef {
   clvl: number;
   needs: number;
 }
+
+export type SpellKind = 'damage' | 'dps' | 'heal' | 'special' | 'none';
+
+/** Damage / heal formula of a spell, from GetDamageOfPlayerSpell() (Missile.cpp) */
+export interface SpellFormula {
+  kind: SpellKind;
+  /** lines for the standard game; conditional lines are written as "if …: …" */
+  std: string[];
+  /** Classic-mode variant, when the source has a separate branch for it */
+  classic?: string[];
+  /** explanation of a special readout (Mana Shield %, Bone Spirit, Reflect) */
+  note?: string;
+}
+
+/** A spell — Spells.cpp table + Missile.cpp formula + SpellPanel.cpp description */
+export interface Spell {
+  /** PLAYER_SPELL enum id, e.g. PS_1_FIREBOLT */
+  id: string;
+  /** enum value (Spells[] index) */
+  n: number;
+  name: string;
+  /** ELEMENTAL_TYPE enum id, e.g. ET_1_FIRE */
+  elementId: string;
+  /** friendly damage type: Fire / Lightning / Arcane / Acid / Holy / Cold / Physical / None */
+  element: string;
+  /** spell book description (DrawSpellBook) */
+  desc: string;
+  /** extra remarks (Hydra variants, Fury class skill, …) */
+  notes?: string[];
+  /** InitialManaToCast (255 = all of the caster's mana) */
+  mana: number;
+  /** ManaDecrementOnLevel: mana cost reduction per spell level */
+  manaPerLevel: number;
+  /** MinimalMana */
+  minMana: number;
+  /** RequiredMagic: Magic needed to read the first book (each level already learned adds +20) */
+  reqMagic: number;
+  reqClvl: number;
+  /** RequiredClassMask: 31-bit class mask, bit i = CLASSES[i] */
+  mask: number;
+  /** BookQualityLevel: book quality level, -1 = not learnable from a book */
+  bookQlvl: number;
+  /** ItemQualityLevel: quality of staves / items carrying the spell */
+  itemQlvl: number;
+  bookCost: number;
+  minCharges: number;
+  maxCharges: number;
+  targeted: boolean;
+  /** IsEnabledInTown */
+  town: boolean;
+  /** explicit range in tiles (only where the spell book prints one) */
+  range?: number;
+  /** class indices for which this is the innate slot-0 class skill */
+  skillFor: number[];
+  /** cooldown text, transcribed from GetSpellCooldownValue() */
+  cooldown?: string;
+  formula: SpellFormula;
+}

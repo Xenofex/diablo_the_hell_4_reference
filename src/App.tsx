@@ -7,6 +7,7 @@ import BrowsePage from './components/BrowsePage';
 import DetailPage from './components/DetailPage';
 import TraitsPage from './components/TraitsPage';
 import GameChangersPage from './components/GameChangersPage';
+import SpellsPage from './components/SpellsPage';
 import NotFoundPage from './components/NotFoundPage';
 
 export default function App() {
@@ -45,11 +46,13 @@ export default function App() {
         <Route path="/synergy/:id" element={<DetailPage kind="synergy" />} />
         <Route path="/traits" element={<TraitsPage />} />
         <Route path="/game-changers" element={<GameChangersPage />} />
+        <Route path="/spells" element={<SpellsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <footer className="wrap foot">
         <b>Source:</b> compiled from The Hell 4 v{VERSION} source (<code>PerksData.cpp</code>, <code>SynergyData.cpp</code>,{' '}
-        <code>Perks.cpp</code>, <code>Traits.cpp</code>, <code>GameChangers.cpp</code>) as published in{' '}
+        <code>Perks.cpp</code>, <code>Traits.cpp</code>, <code>GameChangers.cpp</code>, <code>Spells.cpp</code>,{' '}
+        <code>Missile.cpp</code>, <code>SpellPanel.cpp</code>) as published in{' '}
         <a href="https://github.com/roboserg/the-hell-4-src" target="_blank" rel="noopener noreferrer">
           roboserg/the-hell-4-src
         </a>
@@ -57,6 +60,10 @@ export default function App() {
         <br />
         <b>Rules:</b> perk points = clvl − 1 · synergy points = clvl / 5 · 1 point per rank · no respec · per-rank values are
         absolute, not cumulative · stat requirements use base stats (no item bonuses).
+        <br />
+        <b>Spells:</b> formulas from <code>GetDamageOfPlayerSpell()</code> — <code>MAG</code> = current Magic, <code>clvl</code> =
+        character level, <code>slvl</code> = spell level, integer arithmetic · book requirement = <code>RequiredMagic</code> + 20
+        per learned level.
         <br />
         Live game is v0.87x; numbers may have shifted since v{VERSION}. “Your clvl” highlighting only checks character level (and
         class if a single class is selected) — verify prerequisites, stats and trait rules in the detail view. Press <kbd>Esc</kbd>{' '}

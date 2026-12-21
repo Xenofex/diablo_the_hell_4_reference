@@ -6,9 +6,10 @@ const WIDTH_KEY = 'th4-width';
 
 export default function TopBar() {
   const { pathname } = useLocation();
+  const onSpells = pathname.startsWith('/spells');
   const onTraits = pathname.startsWith('/traits');
   const onGcs = pathname.startsWith('/game-changers');
-  const onBrowse = !onTraits && !onGcs;
+  const onBrowse = !onSpells && !onTraits && !onGcs;
 
   // Layout width preference: full viewport width (default) or centred 1240px
   const [fullWidth, setFullWidth] = useState<boolean>(() => {
@@ -34,13 +35,16 @@ export default function TopBar() {
           <span className="brand-mark">TH4</span>
           <span className="brand-text">
             <strong>The Hell 4</strong>
-            <small>Perk &amp; Synergy Database · v{VERSION} source</small>
+            <small>Perk, Synergy &amp; Spell Database · v{VERSION} source</small>
           </span>
         </Link>
         <div className="top-right">
           <nav className="nav">
             <Link to="/" className={onBrowse ? 'on' : ''}>
               Browse
+            </Link>
+            <Link to="/spells" className={onSpells ? 'on' : ''}>
+              Spells
             </Link>
             <Link to="/traits" className={onTraits ? 'on' : ''}>
               Traits

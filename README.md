@@ -1,6 +1,6 @@
 # The Hell 4 — Perk Database (React)
 
-Browser database for the perks, synergies, traits and game changers of the Diablo 1 mod **The Hell 4**, built from its v0.774 C++ source.
+Browser database for the perks, synergies, traits, game changers and spells of the Diablo 1 mod **The Hell 4**, built from its v0.774 C++ source.
 React 19 + TypeScript + Vite + React Router (HashRouter). No backend.
 
 ## Run
@@ -49,6 +49,15 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
   entries need this perk, at which rank and at what minimum level). Child links carry `?cls=…&clvl=…` so the context stays
   while jumping around.
 - **Traits** (`#/traits`) — all traits from `Traits.cpp` with benefit / penalty / classes and how many availability rules use them.
+- **Spells** (`#/spells`, `?q=…&el=…`) — all 61 entries of `Spell Spells[]` (`Spells.cpp`): name, damage type, spell book description
+  (`DrawSpellBook()`), **damage / heal formula** per spell parsed from `GetDamageOfPlayerSpell()` (`Missile.cpp`) — base lines plus
+  conditional lines (`if Templar: …`), the **Classic** variant when the source has one, and special readouts (Mana Shield %,
+  Bone Spirit %HP, Reflect hits); **Magic to learn** (`RequiredMagic`, +20 per spell level already learned, `clvl ≥ 3·slvl/2` from
+  slvl 3, book slvl cap `2·clvl/3+3`); class availability (`RequiredClassMask`, `fmtMask`) and the innate slot-0 class skill
+  (`LearnedSpells()`); mana cost (`InitialManaToCast − (slvl−1)·decrement`, min); book quality level / cost and item qlvl / charges;
+  range (Incinerate 3, Teleport / Telekinesis 10 tiles) and **cooldowns** (transcribed from `GetSpellCooldownValue()`,
+  `thehell2.cpp`, v0.774). Formulas use `MAG` (current Magic), `clvl`, `slvl`, `VIT` (base Vitality) in C++ integer arithmetic.
+  The table scrolls with the page (no inner scroller, like the Browse matrix) and its header row sticks below the top bar.
 - **Game Changers** (`#/game-changers`) — all 29 game changers from `GameChangers.cpp`: name, category tag (e.g. "Adds
   challenge", "Makes game easier"), effect text, the **At creation** rules that `ResetGameChangerButtons()` checks before
   offering it in the creation menu (game mode, class/subclass, trait and other-GC conditions, rendered as pills, with the
@@ -75,7 +84,7 @@ git -C the-hell-4-src checkout upstream
 pnpm data --src ../the-hell-4-src/src --version 0.774
 ```
 
-`scripts/build-data.mjs` parses five C++ files, plus `enums.h` for the game-changer ids (plain text parsing, nothing is
+`scripts/build-data.mjs` parses these C++ files, plus `enums.h` for the game-changer ids (plain text parsing, nothing is
 compiled or executed):
 
 | File | Used for |
@@ -85,14 +94,26 @@ compiled or executed):
 | `Perks.cpp` | `PerkAvailable()` switch → human-readable trait / game-changer / mode restrictions, plus the per-entry `gcReq` / `gcBan` lists |
 | `Traits.cpp` | trait names, benefit/penalty text, class masks |
 | `GameChangers.cpp` | `GC_Names_InfoWindow` / `GC_Descriptions_InfoWindow` (name, category tag, effect text) + `ResetGameChangerButtons()` (when each GC is offered at creation) |
+| `Spells.cpp` | `Spell Spells[]` — name, element, mana, `RequiredMagic` / `RequiredClvl` / `RequiredClassMask`, book & item data |
+| `Missile.cpp` | `GetDamageOfPlayerSpell()` switch — the C++ statement tree is parsed and transliterated into formula lines (`min`/`max`, `MAG`, `clvl`, `slvl`, `VIT`, `Perk(…)`, `if …:` conditions, Classic branch) |
+| `SpellPanel.cpp` | `DrawSpellBook()` spell book description texts, per-second / healing / special readouts, ranges; `LearnedSpells()` innate class skill |
 
-Output schema (`src/data/perks.json`): `{ version, classes, groups, perks[], synergies[], traits{}, gameChangers[] }`; each perk/synergy entry has
+Spell **cooldowns** are transcribed from `GetSpellCooldownValue()` in `thehell2.cpp` into the `SPELL_COOLDOWNS` map (and the few
+formulas not computed in `GetDamageOfPlayerSpell()` into `SPELL_SPECIAL_FORMULAS`) — both are constants in `build-data.mjs` with
+source line references; re-check them when updating the data for a newer game version.
+
+Output schema (`src/data/perks.json`): `{ version, classes, groups, perks[], synergies[], traits{}, gameChangers[], spells[] }`; each perk/synergy entry has
 `id, name, desc` (`::` = line break, `%i` = value placeholder), `cat`, `avail`, `traits[]`, `gcReq[]`, `gcBan[]` (game-changer ids
 required / forbidden by its availability rule), optional `note`, and `ranks[{ clvl, mask, perkReq, spellReq, s, d, m, v, values }]`.
 Each game changer is `{ id, n, name, tag, desc, avail, traits[], gcs[] }` — `tag` is the header phrase of the in-game text
 ("Adds challenge", "Makes game easier", …), `desc` keeps paragraphs separated by blank lines, `avail` is the rendered
 `ResetGameChangerButtons()` condition (`''` = always available), `traits` / `gcs` are the trait ids and other game-changer ids
-that condition mentions. `npm run data -- --src … --version 0.87x` after a game update
+that condition mentions.
+Each spell is `{ id, n, name, elementId, element, desc, notes?, mana, manaPerLevel, minMana, reqMagic, reqClvl, mask, bookQlvl,
+itemQlvl, bookCost, minCharges, maxCharges, targeted, town, range?, skillFor[], cooldown?, formula }` where
+`formula = { kind: 'damage' | 'dps' | 'heal' | 'special' | 'none', std: [lines], classic?: [lines], note? }`; conditional formula
+lines start with `if …:` and `classic` holds the Classic-mode branch when it differs. `bookQlvl = -1` marks entries that are not
+learnable from a book (skills, relics, runes, placeholders). `npm run data -- --src … --version 0.87x` after a game update
 is all that's needed to refresh the numbers (re-check `scripts/build-data.mjs` if the C++ layout changes; it fails loudly on
 unparsable masks/strings and reports the counts).
 
@@ -110,7 +131,7 @@ src/
     useScrollRestoration.ts per-history-entry window scroll memory
   components/
     TopBar.tsx  FilterBar.tsx  BrowsePage.tsx  PerkTable.tsx  Pills.tsx
-    DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  GameChangersPage.tsx  NotFoundPage.tsx
+    DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  GameChangersPage.tsx  SpellsPage.tsx  NotFoundPage.tsx
   App.tsx                   routes + footer
   main.tsx                  HashRouter bootstrap
   styles.css                all styling (CSS variables, dark theme)

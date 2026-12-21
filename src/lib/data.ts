@@ -1,5 +1,5 @@
 import raw from '../data/perks.json';
-import type { Category, ClassFilter, ClassGroup, Entry, EntryKind, GameChanger, Rank, ReverseRef, Trait } from '../types';
+import type { Category, ClassFilter, ClassGroup, Entry, EntryKind, GameChanger, Rank, ReverseRef, Spell, Trait } from '../types';
 
 export const ALL = 0x7fffffff;
 export const VERSION: string = raw.version;
@@ -84,6 +84,12 @@ export const BY_ID: Map<string, Entry> = new Map(ALL_ENTRIES.map(e => [e.id, e])
 export const TRAITS: Record<string, Trait> = raw.traits as Record<string, Trait>;
 export const GAME_CHANGERS: GameChanger[] = ((raw as { gameChangers?: GameChanger[] }).gameChangers ?? []);
 export const GC_BY_ID: Map<string, GameChanger> = new Map(GAME_CHANGERS.map(g => [g.id, g]));
+
+/** Spells (Spells.cpp + GetDamageOfPlayerSpell()) ordered by PS_ enum value */
+export const SPELLS: Spell[] = ((raw as { spells?: Spell[] }).spells ?? []).slice().sort((a, b) => a.n - b.n);
+export const SPELLS_BY_ID: Map<string, Spell> = new Map(SPELLS.map(s => [s.id, s]));
+/** Damage types in display order */
+export const SPELL_ELEMENTS = ['Fire', 'Lightning', 'Arcane', 'Acid', 'Holy', 'Cold', 'Physical', 'None'];
 
 /** Game changer id -> entries whose availability rule requires it ("game changer X") */
 export const GC_REQ_BY: Map<string, Entry[]> = (() => {
