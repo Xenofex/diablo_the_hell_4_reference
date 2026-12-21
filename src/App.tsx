@@ -8,6 +8,7 @@ import DetailPage from './components/DetailPage';
 import TraitsPage from './components/TraitsPage';
 import GameChangersPage from './components/GameChangersPage';
 import SpellsPage from './components/SpellsPage';
+import ClassesPage from './components/ClassesPage';
 import NotFoundPage from './components/NotFoundPage';
 
 export default function App() {
@@ -47,12 +48,14 @@ export default function App() {
         <Route path="/traits" element={<TraitsPage />} />
         <Route path="/game-changers" element={<GameChangersPage />} />
         <Route path="/spells" element={<SpellsPage />} />
+        <Route path="/classes" element={<ClassesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <footer className="wrap foot">
         <b>Source:</b> compiled from The Hell 4 v{VERSION} source (<code>PerksData.cpp</code>, <code>SynergyData.cpp</code>,{' '}
         <code>Perks.cpp</code>, <code>Traits.cpp</code>, <code>GameChangers.cpp</code>, <code>Spells.cpp</code>,{' '}
-        <code>Missile.cpp</code>, <code>SpellPanel.cpp</code>) as published in{' '}
+        <code>Missile.cpp</code>, <code>SpellPanel.cpp</code>, <code>th2_proposals.cpp</code>, <code>Item.cpp</code>,{' '}
+        <code>Player.cpp</code>, <code>BaseItems.cpp</code>, <code>thehell4.rc</code>) as published in{' '}
         <a href="https://github.com/roboserg/the-hell-4-src" target="_blank" rel="noopener noreferrer">
           roboserg/the-hell-4-src
         </a>
@@ -64,6 +67,9 @@ export default function App() {
         <b>Spells:</b> formulas from <code>GetDamageOfPlayerSpell()</code> — <code>MAG</code> = current Magic, <code>clvl</code> =
         character level, <code>slvl</code> = spell level, integer arithmetic · book requirement = <code>RequiredMagic</code> + 20
         per learned level.
+        <br />
+        <b>Classes:</b> stats &amp; gear from <code>FullPlayerClasses[]</code>, base damage from <code>CalcCharParams()</code>, base
+        life/mana from <code>LimitPlayerParams()</code>, descriptions from <code>thehell4.rc</code>.
         <br />
         Live game is v0.87x; numbers may have shifted since v{VERSION}. “Your clvl” highlighting only checks character level (and
         class if a single class is selected) — verify prerequisites, stats and trait rules in the detail view. Press <kbd>Esc</kbd>{' '}

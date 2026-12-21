@@ -1,5 +1,5 @@
 import raw from '../data/perks.json';
-import type { Category, ClassFilter, ClassGroup, Entry, EntryKind, GameChanger, Rank, ReverseRef, Spell, Trait } from '../types';
+import type { Category, ClassFilter, ClassGroup, ClassInfo, Entry, EntryKind, GameChanger, Rank, ReverseRef, Spell, Trait } from '../types';
 
 export const ALL = 0x7fffffff;
 export const VERSION: string = raw.version;
@@ -90,6 +90,9 @@ export const SPELLS: Spell[] = ((raw as { spells?: Spell[] }).spells ?? []).slic
 export const SPELLS_BY_ID: Map<string, Spell> = new Map(SPELLS.map(s => [s.id, s]));
 /** Damage types in display order */
 export const SPELL_ELEMENTS = ['Fire', 'Lightning', 'Arcane', 'Acid', 'Holy', 'Cold', 'Physical', 'None'];
+
+/** Per-subclass overview (31 entries, aligned with CLASSES) */
+export const CLASS_INFO: ClassInfo[] = ((raw as { classInfo?: ClassInfo[] }).classInfo ?? []).slice().sort((a, b) => a.n - b.n);
 
 /** Game changer id -> entries whose availability rule requires it ("game changer X") */
 export const GC_REQ_BY: Map<string, Entry[]> = (() => {

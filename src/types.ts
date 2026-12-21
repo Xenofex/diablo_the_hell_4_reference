@@ -146,3 +146,68 @@ export interface Spell {
   cooldown?: string;
   formula: SpellFormula;
 }
+
+/** One branch of a per-class life / mana formula: `when` is the condition ('' = default) */
+export interface ClassFormula {
+  when: string;
+  formula: string;
+}
+export interface ClassFormulaSet {
+  std: ClassFormula[];
+  /** Classic-mode variant, when the source has a separate branch for it */
+  classic?: ClassFormula[];
+}
+
+/** One weapon case of the base-damage formula, ordered intended weapon → secondary → any other weapon */
+export interface DamageLine {
+  /** weapon case label, curated per class (e.g. "Two-handed sword / mace", "Bow", "Any other weapon") */
+  weapon: string;
+  /** trait / game changer / perk that alters this weapon case ('' = plain formula); combinations are joined with " and " */
+  cond: string;
+  formula: string;
+}
+export interface DamageSet {
+  std: DamageLine[];
+  /** trait Grim Deal variant of the base-damage cases (only for classes whose base damage the trait changes) */
+  grim?: DamageLine[];
+  /** Classic-mode variant, when the source has a separate branch for it */
+  classic?: DamageLine[];
+}
+
+/** Per-subclass overview data: FullPlayerClasses[] + rc description + CalcCharParams()/LimitPlayerParams() chains */
+export interface ClassInfo {
+  /** PLAYER_FULL_CLASS enum id, e.g. PFC_SAVAGE */
+  id: string;
+  /** index in CLASSES (0..30) */
+  n: number;
+  name: string;
+  /** base class name, e.g. Savage */
+  base: string;
+  /** base class group index 0..5 */
+  group: number;
+  desc: string;
+  /** base-class tagline (thehell4.rc 1046-1051), only on the base subclass entry */
+  tagline?: string;
+  /** innate slot-0 skill spell id (LearnedSpells(); inherited from the base class, Iron Maiden / Gladiatrix get Item Repair) */
+  skill: string;
+  /** start stats [STR, MAG, DEX, VIT] */
+  start: number[];
+  /** max stats [STR, MAG, DEX, VIT] */
+  max: number[];
+  gear: string[];
+  /** base damage from CalcCharParams() (Item.cpp), shaped into ordered weapon cases + trait Grim Deal variants */
+  damage: DamageSet;
+  /** base life / mana from LimitPlayerParams() (Player.cpp) */
+  life: ClassFormulaSet;
+  mana: ClassFormulaSet;
+  /** melee class to-hit bonus (Player.cpp CalcPvM_MeleeHitChance) */
+  toHit: string;
+  /** max block chance vs melee / vs arrows, in % */
+  blockMelee: string;
+  blockRanged: string;
+  /** inherent damage reduction vs spells and arrows, in % */
+  dr: string;
+  /** Fury (class skill) effect lines */
+  fury: string[];
+  notes?: string[];
+}

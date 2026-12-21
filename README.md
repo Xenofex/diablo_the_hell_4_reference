@@ -1,6 +1,6 @@
 # The Hell 4 — Perk Database (React)
 
-Browser database for the perks, synergies, traits, game changers and spells of the Diablo 1 mod **The Hell 4**, built from its v0.774 C++ source.
+Browser database for the perks, synergies, traits, game changers, spells and classes of the Diablo 1 mod **The Hell 4**, built from its v0.774 C++ source.
 React 19 + TypeScript + Vite + React Router (HashRouter). No backend.
 
 ## Run
@@ -58,6 +58,37 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
   range (Incinerate 3, Teleport / Telekinesis 10 tiles) and **cooldowns** (transcribed from `GetSpellCooldownValue()`,
   `thehell2.cpp`, v0.774). Formulas use `MAG` (current Magic), `clvl`, `slvl`, `VIT` (base Vitality) in C++ integer arithmetic.
   The table scrolls with the page (no inner scroller, like the Browse matrix) and its header row sticks below the top bar.
+- **Classes** (`#/classes`, `?c=0..5`) — the six base classes as tabs (Warrior, Archer, Mage, Monk, Rogue, Savage). Subclasses of
+  a base class are compared in **one matrix table per group** (base class highlighted, then the subclasses in order). In the
+  **Full width** layout every subclass of the group sits in a single row — all 8 Savage subclasses together (tables with more
+  than 4 columns switch to a denser cell style); in the centred 1240px layout groups with more than four subclasses wrap into
+  tables of up to 4 (Savage 4+4, Mage 4+2, Rogue 4+1). Every subclass has the same rows in the
+  same order, so columns line up: **description** (`thehell4.rc`), **stats** (a small table per class: STR / MAG / DEX / VIT,
+  first row the starting value, second row the cap — `FullPlayerClasses[]`, `th2_proposals.cpp`), **combat** (max block melee /
+  arrows, inherent DR, melee accuracy — transcribed switch tables), **base damage**, **with trait Grim Deal** (own row, only
+  when a class in the table has an altered formula), **base life & mana** (`LimitPlayerParams()`, `Player.cpp`), **Fury** (class
+  skill) effects, **innate skill** (`LearnedSpells()`, slot 0 — inherited from the base class, Iron Maiden / Gladiatrix get Item
+  Repair), **starting gear** (real item names from `BaseItems.cpp`, duplicates as `×N`) and special-mechanics **notes**.
+  The **base damage** rows come from the `CalcCharParams()` chain (`Item.cpp`, Classic variant included) and are shaped in
+  `build-data.mjs`: weapon cases are listed in the class's weapon order — intended weapon first, secondary weapons next, *any
+  other weapon* last — with human weapon labels (`CLASS_DAMAGE_RULES`, curated from the class descriptions, start gear and
+  class weapon families). Formulas are written for players: no `?:` operators. Every trait / game changer / perk alteration is
+  its own line — the plain formula first, then the variants (`trait Barbarian`, `game changer Terminator`, `perk Counterbalance`,
+  and their combinations) in the game's check order. The **trait Grim Deal** formula is pulled out of the main list into its
+  own row (Warrior bow loses the Ranger bonus; Archer, Scout and Sharpshooter bow damage −CLVL/3%). **Base life & mana** lines
+  are likewise listed default first, then each trait / game changer variant (no `if / else if` labels; the source's ternary
+  branches such as Engineer or Blood for Blood are split into their own lines too). Stats in the formulas follow the source:
+  base damage uses the current `STR` / `DEX` (`CurStrength` / `CurDexterity` — base + item bonuses + stat perks), while base
+  life & mana use the base stats `bVIT` / `bMAG` (`BaseVitality` / `BaseMagic`, no item bonuses — item +VIT / +MAG is added
+  afterwards as flat life / mana) and the Berserker Fury line uses `bSTR`. The tables scroll horizontally on narrow
+  screens with the row labels pinned on the left. Formulas are typeset as math (stacked fractions, `×`, `−`, italic variables)
+  by a tiny in-house parser that emits **native MathML** (`src/lib/formula.tsx`) — no math library or fonts are bundled; only
+  Fury prose lines that are not a plain `label: formula` stay as text. Trait / game changer / perk names (in weapon-variant
+  labels, life & mana captions, combat text, notes and Fury notes) are hoverable terms (`src/components/Term.tsx`): hovering
+  shows a tooltip with a short description (trait benefit & penalty, game-changer summary, perk effect) and clicking opens the
+  Traits page filtered to that trait, the Game Changers page filtered to that game changer, or the perk detail page. Below the
+  matrices: traits exclusive to the group (benefit / penalty / which subclasses may take them) and the perks & synergies
+  exclusive to the group (linked to their detail pages), plus how many perks / synergies the base class itself can take.
 - **Game Changers** (`#/game-changers`) — all 29 game changers from `GameChangers.cpp`: name, category tag (e.g. "Adds
   challenge", "Makes game easier"), effect text, the **At creation** rules that `ResetGameChangerButtons()` checks before
   offering it in the creation menu (game mode, class/subclass, trait and other-GC conditions, rendered as pills, with the
@@ -97,12 +128,21 @@ compiled or executed):
 | `Spells.cpp` | `Spell Spells[]` — name, element, mana, `RequiredMagic` / `RequiredClvl` / `RequiredClassMask`, book & item data |
 | `Missile.cpp` | `GetDamageOfPlayerSpell()` switch — the C++ statement tree is parsed and transliterated into formula lines (`min`/`max`, `MAG`, `clvl`, `slvl`, `VIT`, `Perk(…)`, `if …:` conditions, Classic branch) |
 | `SpellPanel.cpp` | `DrawSpellBook()` spell book description texts, per-second / healing / special readouts, ranges; `LearnedSpells()` innate class skill |
+| `th2_proposals.cpp` | `FullPlayerClasses[]` — per-subclass start stats, max stats and start items |
+| `BaseItems.cpp` | `BaseItemsData[]` — base item id → in-game item name (used for starting gear) |
+| `thehell4.rc` | class / subclass description strings (ids 1046-1085) |
+| `Item.cpp` | `CalcCharParams()` base-damage chain — symbolically executed per class, then shaped into ordered weapon cases (`weapon` + `cond` + `formula`; `?:` ternaries and `+ Perk(…)` terms expanded into separate default / variant lines; trait Grim Deal variants separated into `grim`; Classic branch) |
+| `Player.cpp` | `LimitPlayerParams()` class chain — symbolically executed into base `life` / `mana` formula lines (default first, then trait / game-changer variants; ternaries expanded) |
 
 Spell **cooldowns** are transcribed from `GetSpellCooldownValue()` in `thehell2.cpp` into the `SPELL_COOLDOWNS` map (and the few
 formulas not computed in `GetDamageOfPlayerSpell()` into `SPELL_SPECIAL_FORMULAS`) — both are constants in `build-data.mjs` with
-source line references; re-check them when updating the data for a newer game version.
+source line references; re-check them when updating the data for a newer game version. Likewise the per-class combat tables
+(melee accuracy bonus, max block caps, inherent DR — `CLASS_COMBAT`), the Fury effect lines (`CLASS_FURY`), the special
+mechanic notes (`CLASS_NOTES`) and the per-class weapon-case order and labels (`CLASS_DAMAGE_RULES`) are transcribed constants
+with source references. The build fails loudly if a generated damage branch matches no weapon rule, so a changed source chain
+cannot silently drop a formula.
 
-Output schema (`src/data/perks.json`): `{ version, classes, groups, perks[], synergies[], traits{}, gameChangers[], spells[] }`; each perk/synergy entry has
+Output schema (`src/data/perks.json`): `{ version, classes, groups, perks[], synergies[], traits{}, gameChangers[], spells[], classInfo[] }`; each perk/synergy entry has
 `id, name, desc` (`::` = line break, `%i` = value placeholder), `cat`, `avail`, `traits[]`, `gcReq[]`, `gcBan[]` (game-changer ids
 required / forbidden by its availability rule), optional `note`, and `ranks[{ clvl, mask, perkReq, spellReq, s, d, m, v, values }]`.
 Each game changer is `{ id, n, name, tag, desc, avail, traits[], gcs[] }` — `tag` is the header phrase of the in-game text
@@ -113,7 +153,14 @@ Each spell is `{ id, n, name, elementId, element, desc, notes?, mana, manaPerLev
 itemQlvl, bookCost, minCharges, maxCharges, targeted, town, range?, skillFor[], cooldown?, formula }` where
 `formula = { kind: 'damage' | 'dps' | 'heal' | 'special' | 'none', std: [lines], classic?: [lines], note? }`; conditional formula
 lines start with `if …:` and `classic` holds the Classic-mode branch when it differs. `bookQlvl = -1` marks entries that are not
-learnable from a book (skills, relics, runes, placeholders). `npm run data -- --src … --version 0.87x` after a game update
+learnable from a book (skills, relics, runes, placeholders).
+Each `classInfo` entry (one per subclass, aligned with `classes[]`) is `{ id, n, name, base, group, desc, tagline?, skill, start[4],
+max[4], gear[], damage, life, mana, toHit, blockMelee, blockRanged, dr, fury[], notes? }` where `start`/`max` are `[STR, MAG, DEX,
+VIT]`, `damage = { std: [{ weapon, cond, formula }], grim?: [...], classic?: [...] }` (weapon cases in the class's order of intent;
+`cond` = trait / game changer / perk variant, `''` for the plain formula; formulas contain no `?:`; `grim` = trait Grim Deal
+formulas), `life` / `mana` are `{ std: [{ when, formula }], classic?: [{ when, formula }] }` (the default line has `when: ''` and
+comes first, then the trait / game-changer variants), `skill` is the innate slot-0 spell id (on every subclass), and
+`tagline` appears only on the base-class entry of each group. `npm run data -- --src … --version 0.87x` after a game update
 is all that's needed to refresh the numbers (re-check `scripts/build-data.mjs` if the C++ layout changes; it fails loudly on
 unparsable masks/strings and reports the counts).
 
@@ -126,12 +173,14 @@ src/
   types.ts                  Rank / Entry / Trait / GameChanger / ClassFilter types
   lib/
     data.ts                 normalised data, class masks, base class groups, BY_ID, REQUIRED_BY, TRAIT_USE, GAME_CHANGERS, GC_REQ_BY, GC_BAN_BY, bestRank(), classCoverage()
+    formula.tsx             library-free math typesetter: formula string -> native MathML
     format.ts               fmtMask, effectText, templateText, reqPlain, haystack (search)
     filters.ts              URL search-param <-> filter state, detail context (?cls=&clvl=)
+    useFullWidth.ts         reacts to the top bar's Full width toggle (body.full-width)
     useScrollRestoration.ts per-history-entry window scroll memory
   components/
     TopBar.tsx  FilterBar.tsx  BrowsePage.tsx  PerkTable.tsx  Pills.tsx
-    DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  GameChangersPage.tsx  SpellsPage.tsx  NotFoundPage.tsx
+    DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  GameChangersPage.tsx  SpellsPage.tsx  ClassesPage.tsx  Term.tsx  NotFoundPage.tsx
   App.tsx                   routes + footer
   main.tsx                  HashRouter bootstrap
   styles.css                all styling (CSS variables, dark theme)
