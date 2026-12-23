@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { fmtMask } from '../lib/format';
 import { TRAIT_USE } from '../lib/data';
 import { TRAITS } from '../lib/traits';
+import { setPageMeta } from '../lib/pageMeta';
 import { useDebouncedInput } from '../lib/useDebouncedInput';
 
 export default function TraitsPage() {
@@ -10,7 +11,10 @@ export default function TraitsPage() {
   const q = sp.get('q') ?? '';
 
   useEffect(() => {
-    document.title = 'Traits — The Hell 4 Perk Database';
+    setPageMeta(
+      'Traits — The Hell 4 Perk Database',
+      'Traits in The Hell 4: what each one changes, and which perks require or reject it.',
+    );
   }, []);
 
   function setQ(value: string) {

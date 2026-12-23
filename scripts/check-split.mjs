@@ -121,6 +121,7 @@ if (offline) {
   if (distEntries.some(name => name !== 'index.html')) {
     fail(`offline dist/ should only contain index.html beside web/: ${distEntries.join(', ')}`);
   }
+  if (!offline.includes('name="description"')) fail('offline index.html is missing a meta description');
 }
 
 const webIndex = path.join(web, 'index.html');
@@ -130,6 +131,8 @@ let shell = [];
 let home = [];
 if (fs.existsSync(webIndex)) {
   const html = fs.readFileSync(webIndex, 'utf8');
+  if (!html.includes('name="description"')) fail('web index.html is missing a meta description');
+  if (!fs.existsSync(path.join(web, 'robots.txt'))) fail('web build is missing robots.txt');
   const hrefs = [...html.matchAll(/\b(?:src|href)="(\.\/[^"]+)"/g)].map(match => match[1]);
   const linked = hrefs.filter(href => href.endsWith('.js') || href.endsWith('.css'));
   if (!linked.some(href => href.endsWith('.js'))) fail('web index.html has no module script');

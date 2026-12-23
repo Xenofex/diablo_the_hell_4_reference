@@ -1,7 +1,22 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { th4DataModules } from './vite/dataModules.ts';
+
+/** The offline build must leave dist/ as one HTML file, so robots.txt is emitted only for the web build. */
+function webRobots(): Plugin {
+  return {
+    name: 'th4-robots',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: 'User-agent: *\nAllow: /\n',
+      });
+    },
+  };
+}
 
 // Two production builds share this config:
 //   vite build             -> dist/index.html, one file, for offline / file://
@@ -12,7 +27,7 @@ export default defineConfig(({ mode }) => {
   const web = mode === 'web';
   return {
     base: './',
-    plugins: web ? [th4DataModules(), react()] : [th4DataModules(), react(), viteSingleFile()],
+    plugins: web ? [th4DataModules(), react(), webRobots()] : [th4DataModules(), react(), viteSingleFile()],
     build: {
       target: 'es2022',
       outDir: web ? 'dist/web' : 'dist',

@@ -5,6 +5,7 @@ import { ALL, BASE_GROUPS, CLASSES, PERKS, SYNERGIES } from '../lib/data';
 import { SPELLS_BY_ID } from '../lib/spells';
 import { TRAITS } from '../lib/traits';
 import { Formula, isFormula } from '../lib/formula';
+import { setPageMeta } from '../lib/pageMeta';
 import { useFullWidth } from '../lib/useFullWidth';
 import { RichText, Term, TermPhrase } from './Term';
 import type { ClassFormula, ClassFormulaSet, ClassInfo, DamageLine, DamageSet, Entry, Trait } from '../types';
@@ -358,7 +359,10 @@ export default function ClassesPage() {
   const gi = Number.isFinite(raw) ? Math.min(BASE_GROUPS.length - 1, Math.max(0, Math.trunc(raw))) : 0;
 
   useEffect(() => {
-    document.title = 'Classes — The Hell 4 Perk Database';
+    setPageMeta(
+      'Classes — The Hell 4 Perk Database',
+      'Classes in The Hell 4: starting stats, gear, traits, and base damage formulas.',
+    );
   }, []);
 
   function select(i: number) {

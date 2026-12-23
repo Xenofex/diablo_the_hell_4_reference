@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CLASSES } from '../lib/classes';
+import { setPageMeta } from '../lib/pageMeta';
 import { AFFIXES, ITEMS_VERSION, DIFFICULTIES, ITEMS_BY_ID, ITEM_CONSTS, MONSTERS } from '../lib/items';
 import {
   DEFAULT_STATE,
@@ -30,7 +31,10 @@ function ilFormula(D: number): string {
 
 export default function DropRulesPage() {
   useEffect(() => {
-    document.title = 'Drop Rules — The Hell 4 Item Database';
+    setPageMeta(
+      'Drop Rules — The Hell 4 Item Database',
+      'How The Hell 4 builds monster drops, shop stock, and Griswold’s anvil.',
+    );
   }, []);
 
   // The worked example from docs/item-db-brief.md §3.12 (Warrior, clvl 24, Horror, dlvl 14, 130/5/34/20)

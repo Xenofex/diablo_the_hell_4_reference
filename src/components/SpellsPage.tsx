@@ -5,6 +5,7 @@ import { SPELLS, SPELL_ELEMENTS } from '../lib/spells';
 import { REF_CLASSES, REF_LEVELS, REF_PROFILES, referenceDamage } from '../lib/reference';
 import type { RefClassName, RefProfile, RefSelection, RefValue } from '../lib/reference';
 import { fmtMask } from '../lib/format';
+import { setPageMeta } from '../lib/pageMeta';
 import { useFullWidth } from '../lib/useFullWidth';
 import { useScrollSync } from '../lib/useScrollSync';
 import { useAutoFullWidth } from '../lib/useAutoFullWidth';
@@ -211,7 +212,10 @@ export default function SpellsPage() {
   const [colWidths, setColWidths] = useState<number[] | null>(null);
 
   useEffect(() => {
-    document.title = 'Spells — The Hell 4 Perk Database';
+    setPageMeta(
+      'Spells — The Hell 4 Perk Database',
+      'Spell list for The Hell 4, with elements, book requirements, and reference damage for Mage, Elementalist, and Warlock.',
+    );
   }, []);
 
   function setParam(key: string, value: string) {
