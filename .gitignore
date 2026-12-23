@@ -3,3 +3,6 @@ dist/
 th4-src/
 *.local
 .DS_Store
+test-results/
+playwright-report/
+blob-report/

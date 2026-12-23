@@ -15,6 +15,7 @@ pnpm dev           # dev server → http://localhost:5173
 pnpm build         # type-check + both bundles below
 pnpm preview       # serve dist/ — offline file at /
 pnpm preview:web   # serve dist/web — the split site
+pnpm test          # Playwright tests in the installed Google Chrome
 ```
 
 `pnpm build` writes two bundles from the same source:
@@ -277,7 +278,7 @@ item/specialization masks, `v` = minLow, minHigh, maxLow, maxHigh, chanceLow, ch
 NotCursed, `g` = gold value range, `r` = min/max required clvl, `mul` = price multiplier. Uniques: `{ id, n, baseId, line,
 set, q, g }` — uniqId, name, baseId, uniqLine, uniqueSetIndex, QualityLevel, GoldValue (effects are not stored).
 
-**Drop / shop rule evaluation** lives in `src/lib/drops.ts` — a pure module (no React, no data imports) with the formulas
+**Drop / shop rule evaluation** lives in `src/lib/drops.ts` (implementation split under `src/lib/drops/`) — a pure module (no React, no data imports) with the formulas
 (`itemLevelByDungeonLevel`, `maxReqParam`, `qlvlForMagicItem`, `shopQlvl`, `griswoldCap`, `griswoldStock`, `wirtQ`,
 `cutLimit`), the state-based source predicates still used by the Drop Rules worked example and the checks (`buildContext`,
 `quickSourceMask`, `evalItem`), the affix-mask helper (`itemAffixMask`, `eligibleAffixes`) and the stateless circumstance
@@ -301,6 +302,7 @@ Enclave Soldier), ring/amulet per-difficulty class rules, class-specific relict/
 scripts/build-data.mjs      C++ → perks.json generator
 scripts/build-items.mjs     C++ → items.json generator (base items, affixes, monsters, constants)
 scripts/check-drops.mjs     Node assertions for src/lib/drops.ts (worked example, thresholds, quick/full agreement)
+e2e/                    Playwright tests of the main routes (pnpm test). Uses installed Chrome.
 src/
   data/perks.json           generated data (imported at build time)
   data/items.json           generated item database (base items, monsters, affixes, enums, constants)
@@ -313,8 +315,10 @@ src/
     classInfo.ts            subclass overview slice (classes page)
     gameChangers.ts         game changer slice (game changers page, class term links)
     routes.ts               lazy page chunks; preloadRoute warms the chunk for a hash
-    drops.ts                pure drop/shop rule engine (formulas, state predicates, stateless circumstance helpers, affix eligibility)
-    items.ts                items.json access, slugs, filter URL params (q/cls/type/il/drop/sort), type groups, display helpers
+    drops.ts                public entry for the drop/shop rule engine; re-exports src/lib/drops/
+    drops/                  state, formulas, gates, class pools, context, source predicates, verdicts, stateless helpers, affixes
+    items.ts                public entry for the item catalogue; re-exports src/lib/items/
+    items/                  items.json access, slugs, filter URL params (q/cls/type/il/drop/sort), type groups, display helpers
     reference.ts            reference-caster damage model for the Spells table (Mage / Elementalist / Warlock profiles per milestone clvl, formula evaluator, perk ranks)
     formula.tsx             library-free math typesetter: formula string -> native MathML
     format.ts               effectText, templateText, reqPlain, haystack (search); re-exports fmtMask
