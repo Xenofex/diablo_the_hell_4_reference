@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { InfoTip } from './InfoTip';
 import type { AffixRow, DifficultyInfo, ItemRow, UniqueRow } from '../types';
 import { CLASSES } from '../lib/data';
 import { fmtMask } from '../lib/format';
@@ -67,68 +67,6 @@ const STAT_GATES: { kind: GateKind; label: string }[] = [
   { kind: 'boss', label: 'Boss drops & quest chests' },
   { kind: 'shop', label: 'Griswold & Wirt' },
 ];
-
-/** Hover/focus rich HTML tooltip (same look as the app's term tooltips); content is portalled to <body>. */
-function InfoTip({ children, tip }: { children: ReactNode; tip: ReactNode }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number; below: boolean } | null>(null);
-
-  useEffect(() => {
-    if (!pos) return;
-    const hide = () => setPos(null);
-    const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') setPos(null);
-    };
-    window.addEventListener('scroll', hide, true);
-    window.addEventListener('resize', hide);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('scroll', hide, true);
-      window.removeEventListener('resize', hide);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [pos]);
-
-  const show = () => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const below = r.top < 220;
-    const half = 225;
-    setPos({
-      left: Math.min(window.innerWidth - half, Math.max(half, r.left + r.width / 2)),
-      top: below ? r.bottom + 8 : r.top - 8,
-      below,
-    });
-  };
-
-  return (
-    <>
-      <span
-        ref={ref}
-        className="tip-trigger"
-        tabIndex={0}
-        onMouseEnter={show}
-        onMouseLeave={() => setPos(null)}
-        onFocus={show}
-        onBlur={() => setPos(null)}
-      >
-        {children}
-      </span>
-      {pos &&
-        createPortal(
-          <div
-            className="term-tip info-tip"
-            role="tooltip"
-            style={{ left: pos.left, top: pos.top, transform: pos.below ? 'translateX(-50%)' : 'translateX(-50%) translateY(-100%)' }}
-          >
-            {tip}
-          </div>,
-          document.body,
-        )}
-    </>
-  );
-}
 
 const DROP_COLS = 4;
 
