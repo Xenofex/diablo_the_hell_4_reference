@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { onWindowScrollRestored } from './useScrollRestoration';
 
 /**
@@ -105,6 +106,11 @@ export function useVirtualList<T extends HTMLElement>({
   rangeRef.current = range;
 
   const anchorDocTopRef = useRef<number | null>(null);
+  // Last scrollY observed when layout was clean (scroll event, or the start of a
+  // resize-observer callback). Reading window.scrollY from a layout effect forces
+  // a layout of the whole table: the effect runs in the commit, before the browser
+  // has laid the new rows out.
+  const scrollYRef = useRef(initialScrollY);
 
   const updateRef = useRef<(reanchor: boolean) => void>(() => {});
   updateRef.current = (reanchor: boolean) => {
@@ -120,10 +126,19 @@ export function useVirtualList<T extends HTMLElement>({
       }
       return;
     }
-    if (reanchor || anchorDocTopRef.current == null) {
-      anchorDocTopRef.current = anchor.getBoundingClientRect().top + window.scrollY;
+    // Re-reading the anchor invalidates nothing only when layout is already clean.
+    // Callers that run from a layout effect pass reanchor false and reuse the
+    // position the resize observer stored after the browser's own layout.
+    if (anchorDocTopRef.current == null) {
+      if (!reanchor) return;
     }
-    const viewTop = window.scrollY - anchorDocTopRef.current;
+    if (reanchor) {
+      scrollYRef.current = window.scrollY;
+      anchorDocTopRef.current = anchor.getBoundingClientRect().top + scrollYRef.current;
+    }
+    const anchorDocTop = anchorDocTopRef.current;
+    if (anchorDocTop == null) return;
+    const viewTop = scrollYRef.current - anchorDocTop;
     const next = rangeFor(off, viewTop, window.innerHeight, OVERSCAN);
     const cur = rangeRef.current;
     if (cur.start === next.start && cur.end === next.end) return;
@@ -131,41 +146,84 @@ export function useVirtualList<T extends HTMLElement>({
     setRange(next);
   };
 
-  useEffectScroll(updateRef, anchorDocTopRef);
+  useEffectScroll(updateRef, scrollYRef);
 
   // Recompute the window before paint when the list, the measured heights, or the
   // layout around the table changes. Scroll restoration in an ancestor runs after
-  // this effect; it notifies us once window.scrollY is the restored value.
+  // this effect; it notifies us once window.scrollY is the restored value. The
+  // anchor position itself is filled in by the resize observer below, after the
+  // browser has laid the new rows out — reading it here would force that layout.
   useLayoutEffect(() => {
-    anchorDocTopRef.current = null;
-    updateRef.current(true);
-    return onWindowScrollRestored(() => updateRef.current(true));
+    updateRef.current(false);
+    return onWindowScrollRestored(() => updateRef.current(false));
   }, [tick, revision, layoutKey]);
 
   // Measure the rows we just committed and fold real heights into the spacers.
   // A row that starts above the viewport grows the content the user has already
   // scrolled past, so the scroll position moves with it and the visible rows stay put.
+  // The observer runs after the browser's layout, so the reads below are not a
+  // forced reflow. useAutoFullWidth observes its clone later in the same frame
+  // and must stay that way: a style write before this callback would make these
+  // reads force a second layout.
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
     if (!anchor) return;
-    const rows = anchor.querySelectorAll<HTMLTableRowElement>('tr[data-k]');
-    let changed = false;
-    let delta = 0;
-    for (const tr of rows) {
-      const key = tr.dataset.k;
-      const index = Number(tr.dataset.i);
-      if (!key || Number.isNaN(index)) continue;
-      const height = tr.offsetHeight;
-      if (height <= 0) continue;
-      const prev = heightCache.get(key) ?? estimateAtRef.current(index);
-      if (!heightCache.has(key)) heightCache.set(key, height);
-      if (height === prev) continue;
-      heightCache.set(key, height);
-      if (tr.getBoundingClientRect().top < 0) delta += height - prev;
-      changed = true;
-    }
-    if (delta) window.scrollBy(0, delta);
-    if (changed) setTick(t => t + 1);
+    let syncing = false;
+    const ro = new ResizeObserver(() => {
+      const node = anchorRef.current;
+      if (!node) return;
+      // The browser just finished layout, so these reads are not a forced reflow.
+      // Cache scrollY before any write: the flush below dirties layout, and the
+      // window update must not read it again.
+      scrollYRef.current = window.scrollY;
+      const docTop = node.getBoundingClientRect().top + scrollYRef.current;
+      const trs = node.querySelectorAll<HTMLTableRowElement>('tr[data-k]');
+      const samples: { key: string; index: number; height: number; above: boolean }[] = [];
+      for (const tr of trs) {
+        const key = tr.dataset.k;
+        const index = Number(tr.dataset.i);
+        if (!key || Number.isNaN(index)) continue;
+        const height = tr.offsetHeight;
+        if (height <= 0) continue;
+        samples.push({ key, index, height, above: tr.getBoundingClientRect().top < 0 });
+      }
+      anchorDocTopRef.current = docTop;
+      let changed = false;
+      let delta = 0;
+      for (const row of samples) {
+        const known = heightCache.has(row.key);
+        const prev = known ? (heightCache.get(row.key) as number) : estimateAtRef.current(row.index);
+        if (!known) heightCache.set(row.key, row.height);
+        if (row.height === prev) continue;
+        heightCache.set(row.key, row.height);
+        if (row.above) delta += row.height - prev;
+        changed = true;
+      }
+      if (delta) {
+        window.scrollBy(0, delta);
+        // scrollBy moved the window with the content above it. Keep the cached
+        // scroll in step without reading it back — a read here is inside the
+        // commit flush and would force another layout.
+        scrollYRef.current += delta;
+      }
+      if (syncing) {
+        if (changed) queueMicrotask(() => setTick(t => t + 1));
+        return;
+      }
+      // Commit the corrected spacers and window before paint. A later observer
+      // in this frame (the intrinsic-width clone) must not run first — see useAutoFullWidth.
+      syncing = true;
+      try {
+        flushSync(() => {
+          if (changed) setTick(t => t + 1);
+          else updateRef.current(false);
+        });
+      } finally {
+        syncing = false;
+      }
+    });
+    ro.observe(anchor);
+    return () => ro.disconnect();
   }, [anchorRef, range.start, range.end, revision, layoutKey]);
 
   const start = Math.min(range.start, count);
@@ -177,24 +235,37 @@ export function useVirtualList<T extends HTMLElement>({
 
 function useEffectScroll(
   updateRef: RefObject<(reanchor: boolean) => void>,
-  anchorDocTopRef: RefObject<number | null>,
+  scrollYRef: RefObject<number>,
 ) {
   useLayoutEffect(() => {
     let raf = 0;
-    let lastY = window.scrollY;
+    // Leave lastY unknown. Reading scrollY while subscribing runs in the commit,
+    // and that read forces layout of the dirty table.
+    let lastY = Number.NaN;
     const onScroll = () => {
       const y = window.scrollY;
       if (y === lastY) return;
       lastY = y;
+      scrollYRef.current = y;
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
         updateRef.current(false);
       });
     };
+    let rafOuter = 0;
     const onResize = () => {
-      anchorDocTopRef.current = null;
-      updateRef.current(true);
+      // innerHeight changed; shift the window with the anchor we already have.
+      // Re-read the anchor on the next frame, after the resize layout has been
+      // painted, so the read is not a forced reflow.
+      updateRef.current(false);
+      if (rafOuter) cancelAnimationFrame(rafOuter);
+      rafOuter = requestAnimationFrame(() => {
+        rafOuter = requestAnimationFrame(() => {
+          rafOuter = 0;
+          updateRef.current(true);
+        });
+      });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
@@ -202,6 +273,7 @@ function useEffectScroll(
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       if (raf) cancelAnimationFrame(raf);
+      if (rafOuter) cancelAnimationFrame(rafOuter);
     };
-  }, [updateRef, anchorDocTopRef]);
+  }, [updateRef, scrollYRef]);
 }

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BY_ID, CLASSES } from '../lib/data';
 import { SPELLS, SPELL_ELEMENTS } from '../lib/spells';
@@ -9,6 +9,7 @@ import { pageTitle, setPageMeta } from '../lib/pageMeta';
 import { useFullWidth } from '../lib/useFullWidth';
 import { useScrollSync } from '../lib/useScrollSync';
 import { useAutoFullWidth } from '../lib/useAutoFullWidth';
+import { useColumnWidths } from '../lib/useColumnWidths';
 import { useDebouncedInput } from '../lib/useDebouncedInput';
 import { InfoTip } from './InfoTip';
 import type { Spell } from '../types';
@@ -209,7 +210,6 @@ export default function SpellsPage() {
   const fullWidth = useFullWidth();
   const { headRef, bodyRef, onBodyScroll } = useScrollSync();
   const bodyTableRef = useRef<HTMLTableElement>(null);
-  const [colWidths, setColWidths] = useState<number[] | null>(null);
 
   useEffect(() => {
     setPageMeta(
@@ -243,35 +243,8 @@ export default function SpellsPage() {
 
   const { autoWide, style: wideStyle } = useAutoFullWidth(!fullWidth, bodyTableRef, list, 'min-content');
 
-  // Centred layout: sticky header table + horizontally scrolling body table; mirror measured column widths.
-  useLayoutEffect(() => {
-    if (fullWidth) {
-      setColWidths(null);
-      return;
-    }
-    const table = bodyTableRef.current;
-    if (!table) return;
-    let raf = 0;
-    const measure = () => {
-      const row = table.querySelector('tbody tr');
-      if (!row || row.children.length < 2) return;
-      const next = Array.from(row.children).map(td => Math.round(td.getBoundingClientRect().width * 100) / 100);
-      setColWidths(prev => (prev && prev.length === next.length && prev.every((w, i) => Math.abs(w - next[i]) < 0.5) ? prev : next));
-    };
-    measure();
-    const ro = new ResizeObserver(() => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        measure();
-      });
-    });
-    ro.observe(table);
-    return () => {
-      ro.disconnect();
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [fullWidth, list, autoWide]);
+  // Centred layout: sticky header table + horizontally scrolling body table; mirror body column widths.
+  const colWidths = useColumnWidths(!fullWidth && list.length > 0, bodyTableRef, list);
 
   const headWidth = colWidths ? colWidths.reduce((a, b) => a + b, 0) : null;
   const spellHead = (
