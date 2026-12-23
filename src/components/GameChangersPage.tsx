@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { GAME_CHANGERS, GC_BAN_BY, GC_REQ_BY } from '../lib/data';
+import { GC_BAN_BY, GC_REQ_BY } from '../lib/data';
+import { GAME_CHANGERS } from '../lib/gameChangers';
+import { setPageMeta } from '../lib/pageMeta';
 import { useDebouncedInput } from '../lib/useDebouncedInput';
 import type { Entry } from '../types';
 import Pills from './Pills';
@@ -66,7 +68,10 @@ export default function GameChangersPage() {
   const q = sp.get('q') ?? '';
 
   useEffect(() => {
-    document.title = 'Game Changers — The Hell 4 Perk Database';
+    setPageMeta(
+      'Game Changers — The Hell 4 Perk Database',
+      'Game changers in The Hell 4, and the perks each one requires or bans.',
+    );
   }, []);
 
   function setQ(value: string) {

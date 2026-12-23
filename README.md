@@ -10,12 +10,17 @@ Package manager: **pnpm** (`packageManager` is pinned in `package.json`; registr
 ```bash
 pnpm install       # dependencies
 pnpm dev           # dev server → http://localhost:5173
-pnpm build         # type-check + bundle → dist/index.html (single self-contained file)
-pnpm preview       # serve the production build
+pnpm build         # type-check + both bundles below
+pnpm preview       # serve dist/ — offline file at /
+pnpm preview:web   # serve dist/web — the split site
 ```
 
-`vite-plugin-singlefile` inlines JS and CSS into `dist/index.html`, and the app uses hash routing, so the built file can be
-double-clicked (`file://`) or dropped anywhere — no server needed.
+`pnpm build` writes two bundles from the same source:
+
+- `dist/index.html` — one self-contained file. `vite-plugin-singlefile` inlines every JS module and the CSS, and the app uses hash routing, so this file can be double-clicked (`file://`) or dropped anywhere. No server needed.
+- `dist/web/` — the same app as separate modules, for publishing. The first response is the shell (top bar, styles, class list). Opening a section then loads that section's catalogue: perks and synergies for the home page, and spells, traits, classes, game changers, or the item database only when that section is opened. Upload this directory to a static host. Hash routing is unchanged, so the host does not need a SPA fallback. Link previews read the title and description in that `index.html`, because every hash route is the same document. The web build also includes `robots.txt`. There is no sitemap: that file needs the public origin.
+
+`pnpm build:offline` and `pnpm build:web` build one of the two. The offline build empties `dist/` first, so run `pnpm build` when you want both.
 
 ## What's inside
 
@@ -283,12 +288,18 @@ src/
   data/items.json           generated item database (base items, monsters, affixes, enums, constants)
   types.ts                  Rank / Entry / Trait / GameChanger / ClassFilter / item database types
   lib/
-    data.ts                 normalised data, class masks, base class groups, BY_ID, REQUIRED_BY, TRAIT_USE, GAME_CHANGERS, GC_REQ_BY, GC_BAN_BY, bestRank(), classCoverage()
+    classes.ts              version, class list, groups, classFilter, fmtMask — the shell's only catalogue
+    data.ts                 perk & synergy entries, BY_ID, REQUIRED_BY, TRAIT_USE, GC_REQ_BY, GC_BAN_BY, bestRank(), classCoverage()
+    spells.ts               spells slice of perks.json (spells page)
+    traits.ts               traits slice (traits, detail, classes)
+    classInfo.ts            subclass overview slice (classes page)
+    gameChangers.ts         game changer slice (game changers page, class term links)
+    routes.ts               lazy page chunks; preloadRoute warms the chunk for a hash
     drops.ts                pure drop/shop rule engine (formulas, state predicates, stateless circumstance helpers, affix eligibility)
     items.ts                items.json access, slugs, filter URL params (q/cls/type/il/drop/sort), type groups, display helpers
     reference.ts            reference-caster damage model for the Spells table (Mage / Elementalist / Warlock profiles per milestone clvl, formula evaluator, perk ranks)
     formula.tsx             library-free math typesetter: formula string -> native MathML
-    format.ts               fmtMask, effectText, templateText, reqPlain, haystack (search)
+    format.ts               effectText, templateText, reqPlain, haystack (search); re-exports fmtMask
     filters.ts              URL search-param <-> filter state, detail context (?cls=&clvl=)
     useFullWidth.ts         reacts to the top bar's Full width toggle (body.full-width)
     useScrollSync.ts        mirrors horizontal scroll from a split table body to its sticky header

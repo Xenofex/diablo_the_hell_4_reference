@@ -4,7 +4,7 @@
  */
 import raw from '../data/items.json';
 import type { AffixRow, DifficultyInfo, ItemRow, ItemsConst, ItemsData, ItemsEnums, MonsterRow, UniqueRow } from '../types';
-import { GROUPS, classFilter, isValidClassId } from './data';
+import { GROUPS, classFilter, isValidClassId } from './classes';
 import { EXILE_MASK, SOURCE_KEYS, classGate } from './drops';
 
 export const ITEMS_DATA = raw as unknown as ItemsData;

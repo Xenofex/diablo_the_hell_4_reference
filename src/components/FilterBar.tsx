@@ -1,4 +1,4 @@
-import { BASE_GROUPS, CLASSES, GROUPS } from '../lib/data';
+import { BASE_GROUPS, CLASSES, GROUPS } from '../lib/classes';
 import { clampClvl, type CatParam, type ListFilters, type ListType, type SortMode } from '../lib/filters';
 import { useDebouncedInput } from '../lib/useDebouncedInput';
 

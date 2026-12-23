@@ -316,6 +316,7 @@ table.gcs td.gc-desc p:last-child{margin-bottom:0}
 /* ---------- React app additions ---------- */
 #root{min-height:100vh; display:flex; flex-direction:column}
 main.wrap{flex:1; width:100%}
+.route-loading{color:var(--dim); padding-top:28px; padding-bottom:40px; font-size:14px}
 .note-line{margin-top:8px; font-size:13px; color:#e7c680}
 .nav a.on{color:var(--gold2)}
 

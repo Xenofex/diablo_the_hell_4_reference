@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { InfoTip } from './InfoTip';
 import type { AffixRow, DifficultyInfo, ItemRow, UniqueRow } from '../types';
-import { CLASSES } from '../lib/data';
-import { fmtMask } from '../lib/format';
+import { CLASSES, fmtMask } from '../lib/classes';
+import { clipMeta, setPageMeta } from '../lib/pageMeta';
 import {
   AFFIXES,
   DIFFICULTIES,
@@ -432,7 +432,8 @@ export default function ItemDetailPage() {
   }, [location.key, navigate]);
 
   useEffect(() => {
-    document.title = item ? `${item.n} — The Hell 4 Item Database` : 'Item not found — The Hell 4 Item Database';
+    if (!item) setPageMeta('Item not found — The Hell 4 Item Database', 'No matching item in The Hell 4 item database.');
+    else setPageMeta(`${item.n} — The Hell 4 Item Database`, clipMeta(`${item.n}: stats, requirements, and drop sources in The Hell 4.`));
   }, [item]);
 
   // Esc returns to the previous page (when not typing in a field)

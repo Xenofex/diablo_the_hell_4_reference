@@ -1,9 +1,11 @@
 import { Fragment, useCallback, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { EntryKind, ReverseRef } from '../types';
-import { bestRank, BY_ID, CAT_LABEL, classFilter, REQUIRED_BY, TRAITS } from '../lib/data';
+import { bestRank, BY_ID, CAT_LABEL, classFilter, REQUIRED_BY } from '../lib/data';
+import { TRAITS } from '../lib/traits';
 import { buildContextQuery, readDetailContext } from '../lib/filters';
 import { effectText, fmtMask, reqPlain, scopeName, templateText } from '../lib/format';
+import { clipMeta, setPageMeta } from '../lib/pageMeta';
 import Pills from './Pills';
 import RanksTable from './RanksTable';
 
@@ -24,7 +26,8 @@ export default function DetailPage({ kind }: { kind: EntryKind }) {
   }, [location.key, navigate]);
 
   useEffect(() => {
-    document.title = e ? `${e.name} — The Hell 4` : 'Not found — The Hell 4';
+    if (!e) setPageMeta('Not found — The Hell 4', 'No matching perk or synergy in The Hell 4 perk database.');
+    else setPageMeta(`${e.name} — The Hell 4`, clipMeta(`${e.name}: ranks, requirements, and effect in The Hell 4.`));
   }, [e]);
 
   // Esc returns to the previous page (when not typing in a field)

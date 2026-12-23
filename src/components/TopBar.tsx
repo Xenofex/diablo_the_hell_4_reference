@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { VERSION } from '../lib/data';
+import { VERSION } from '../lib/classes';
+import { preloadRoute } from '../routes';
+
+const warm = (path: string) => () => preloadRoute(path);
+const warmClasses = warm('/classes');
+const warmPerks = warm('/');
+const warmTraits = warm('/traits');
+const warmSpells = warm('/spells');
+const warmItems = warm('/items');
+const warmGameChangers = warm('/game-changers');
 
 const WIDTH_KEY = 'th4-width';
 
@@ -42,22 +51,22 @@ export default function TopBar() {
         </Link>
         <div className="top-right">
           <nav className="nav">
-            <Link to="/classes" className={onClasses ? 'on' : ''}>
+            <Link to="/classes" className={onClasses ? 'on' : ''} onMouseEnter={warmClasses} onFocus={warmClasses}>
               Classes
             </Link>
-            <Link to="/" className={onPerks ? 'on' : ''}>
+            <Link to="/" className={onPerks ? 'on' : ''} onMouseEnter={warmPerks} onFocus={warmPerks}>
               Perks &amp; Synergies
             </Link>
-            <Link to="/traits" className={onTraits ? 'on' : ''}>
+            <Link to="/traits" className={onTraits ? 'on' : ''} onMouseEnter={warmTraits} onFocus={warmTraits}>
               Traits
             </Link>
-            <Link to="/spells" className={onSpells ? 'on' : ''}>
+            <Link to="/spells" className={onSpells ? 'on' : ''} onMouseEnter={warmSpells} onFocus={warmSpells}>
               Spells
             </Link>
-            <Link to="/items" className={onItems ? 'on' : ''}>
+            <Link to="/items" className={onItems ? 'on' : ''} onMouseEnter={warmItems} onFocus={warmItems}>
               Items
             </Link>
-            <Link to="/game-changers" className={onGcs ? 'on' : ''}>
+            <Link to="/game-changers" className={onGcs ? 'on' : ''} onMouseEnter={warmGameChangers} onFocus={warmGameChangers}>
               Game Changers
             </Link>
           </nav>

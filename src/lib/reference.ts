@@ -1,4 +1,5 @@
-import { BY_ID, CLASSES, CLASS_INFO } from './data';
+import { BY_ID } from './data';
+import { CLASSES, classStart } from './classes';
 import type { Spell } from '../types';
 
 /**
@@ -61,7 +62,7 @@ interface RefClassDef {
 
 function classDef(name: RefClassName): RefClassDef {
   const n = CLASSES.indexOf(name);
-  const start = CLASS_INFO.find(c => c.n === n)?.start ?? [10, 30, 10, 15];
+  const start = [...classStart(name)];
   return { name, n, bit: 1 << n, start };
 }
 const CLASS_DEF: Record<RefClassName, RefClassDef> = {

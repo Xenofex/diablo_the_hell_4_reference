@@ -1,17 +1,20 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
-import { VERSION } from './lib/data';
+import { VERSION } from './lib/classes';
 import { useScrollRestoration } from './lib/useScrollRestoration';
+import {
+  ClassesPage,
+  DetailPage,
+  DropRulesPage,
+  GameChangersPage,
+  ItemDetailPage,
+  ItemsPage,
+  PerksSynergiesPage,
+  SpellsPage,
+  TraitsPage,
+  preloadRoute,
+} from './routes';
 import TopBar from './components/TopBar';
-import PerksSynergiesPage from './components/PerksSynergiesPage';
-import DetailPage from './components/DetailPage';
-import TraitsPage from './components/TraitsPage';
-import GameChangersPage from './components/GameChangersPage';
-import SpellsPage from './components/SpellsPage';
-import ClassesPage from './components/ClassesPage';
-import ItemsPage from './components/ItemsPage';
-import ItemDetailPage from './components/ItemDetailPage';
-import DropRulesPage from './components/DropRulesPage';
 import NotFoundPage from './components/NotFoundPage';
 
 export default function App() {
@@ -44,20 +47,23 @@ export default function App() {
   return (
     <>
       <TopBar />
-      <Routes>
-        <Route path="/" element={<PerksSynergiesPage />} />
-        <Route path="/perk/:id" element={<DetailPage kind="perk" />} />
-        <Route path="/synergy/:id" element={<DetailPage kind="synergy" />} />
-        <Route path="/traits" element={<TraitsPage />} />
-        <Route path="/game-changers" element={<GameChangersPage />} />
-        <Route path="/spells" element={<SpellsPage />} />
-        <Route path="/classes" element={<ClassesPage />} />
-        <Route path="/items" element={<ItemsPage />} />
-        <Route path="/item/:id" element={<ItemDetailPage />} />
-        <Route path="/items/drop-rules" element={<DropRulesPage />} />
-        <Route path="/drop-rules" element={<Navigate to="/items/drop-rules" replace />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      {/* Lazy pages: the web build fetches each section's catalogue on demand. The offline build inlines them. */}
+      <Suspense fallback={<main className="wrap route-loading" role="status">Loading…</main>}>
+        <Routes>
+          <Route path="/" element={<PerksSynergiesPage />} />
+          <Route path="/perk/:id" element={<DetailPage kind="perk" />} />
+          <Route path="/synergy/:id" element={<DetailPage kind="synergy" />} />
+          <Route path="/traits" element={<TraitsPage />} />
+          <Route path="/game-changers" element={<GameChangersPage />} />
+          <Route path="/spells" element={<SpellsPage />} />
+          <Route path="/classes" element={<ClassesPage />} />
+          <Route path="/items" element={<ItemsPage />} />
+          <Route path="/item/:id" element={<ItemDetailPage />} />
+          <Route path="/items/drop-rules" element={<DropRulesPage />} />
+          <Route path="/drop-rules" element={<Navigate to="/items/drop-rules" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
       <footer className="wrap foot">
         <b>Source:</b> compiled from The Hell 4 v{VERSION} source (<code>PerksData.cpp</code>, <code>SynergyData.cpp</code>,{' '}
         <code>Perks.cpp</code>, <code>Traits.cpp</code>, <code>GameChangers.cpp</code>, <code>Spells.cpp</code>,{' '}
@@ -81,7 +87,15 @@ export default function App() {
         <b>Items:</b> base items, affixes, uniques &amp; monsters from <code>BaseItems.cpp</code>, <code>Affixes.cpp</code>,{' '}
         <code>UniqueItems.cpp</code>, <code>BaseMonster.cpp</code>, <code>Item.cpp</code>, <code>thehell2.cpp</code>,{' '}
         <code>PlayerTrade.cpp</code>, <code>Crafting.cpp</code> and <code>Monster.cpp</code> via <code>scripts/build-items.mjs</code>; drop/shop
-        rules evaluated in <code>src/lib/drops.ts</code> — read the <a href="#/items/drop-rules">Drop Rules</a> for how they work.
+        rules evaluated in <code>src/lib/drops.ts</code> — read the{' '}
+        <a
+          href="#/items/drop-rules"
+          onMouseEnter={() => preloadRoute('#/items/drop-rules')}
+          onFocus={() => preloadRoute('#/items/drop-rules')}
+        >
+          Drop Rules
+        </a>{' '}
+        for how they work.
         <br />
         Live game is v0.87x; numbers may have shifted since v{VERSION}. “Your clvl” highlighting only checks character level (and
         class if a single class is selected) — verify prerequisites, stats and trait rules in the detail view. Press <kbd>Esc</kbd>{' '}
