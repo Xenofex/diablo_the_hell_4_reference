@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useLayoutEffect, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { VERSION } from './lib/classes';
 import { useScrollRestoration } from './lib/useScrollRestoration';
@@ -27,6 +27,19 @@ function RouteTracker() {
   const { pathname } = useLocation();
   useEffect(() => trackPageView(pathname), [pathname]);
   return null;
+}
+
+/**
+ * Marks the document once the suspended route has committed. The footer stays
+ * `display: none` until then: the loading frame is only a few lines tall, so
+ * the footer would otherwise sit on screen.
+ */
+function RouteReady({ children }: { children: ReactNode }) {
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('route-ready');
+    return () => document.documentElement.classList.remove('route-ready');
+  }, []);
+  return children;
 }
 
 export default function App() {
@@ -70,21 +83,23 @@ export default function App() {
       <TopBar />
       {/* Lazy pages: the web build fetches each section's catalogue on demand. The offline build inlines them. */}
       <Suspense fallback={<main className="wrap route-loading" role="status">Loading…</main>}>
-        <Routes>
-          <Route path="/" element={<PerksSynergiesPage />} />
-          <Route path="/perk/:id" element={<DetailPage kind="perk" />} />
-          <Route path="/synergy/:id" element={<DetailPage kind="synergy" />} />
-          <Route path="/traits" element={<TraitsPage />} />
-          <Route path="/game-changers" element={<GameChangersPage />} />
-          <Route path="/spells" element={<SpellsPage />} />
-          <Route path="/classes" element={<ClassesPage />} />
-          <Route path="/items" element={<ItemsPage />} />
-          <Route path="/item/:id" element={<ItemDetailPage />} />
-          <Route path="/items/drop-rules" element={<DropRulesPage />} />
-          <Route path="/drop-rules" element={<Navigate to="/items/drop-rules" replace />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-        <RouteTracker />
+        <RouteReady>
+          <Routes>
+            <Route path="/" element={<PerksSynergiesPage />} />
+            <Route path="/perk/:id" element={<DetailPage kind="perk" />} />
+            <Route path="/synergy/:id" element={<DetailPage kind="synergy" />} />
+            <Route path="/traits" element={<TraitsPage />} />
+            <Route path="/game-changers" element={<GameChangersPage />} />
+            <Route path="/spells" element={<SpellsPage />} />
+            <Route path="/classes" element={<ClassesPage />} />
+            <Route path="/items" element={<ItemsPage />} />
+            <Route path="/item/:id" element={<ItemDetailPage />} />
+            <Route path="/items/drop-rules" element={<DropRulesPage />} />
+            <Route path="/drop-rules" element={<Navigate to="/items/drop-rules" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+          <RouteTracker />
+        </RouteReady>
       </Suspense>
       <footer className="wrap foot">
         <b>Source:</b> compiled from The Hell 4 v{VERSION} source (<code>PerksData.cpp</code>, <code>SynergyData.cpp</code>,{' '}
