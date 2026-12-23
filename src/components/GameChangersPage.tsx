@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { GAME_CHANGERS, GC_BAN_BY, GC_REQ_BY } from '../lib/data';
+import { GC_BAN_BY, GC_REQ_BY } from '../lib/data';
+import { GAME_CHANGERS } from '../lib/gameChangers';
 import { useDebouncedInput } from '../lib/useDebouncedInput';
 import type { Entry } from '../types';
 import Pills from './Pills';

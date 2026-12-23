@@ -1,6 +1,9 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ALL, BASE_GROUPS, CLASSES, CLASS_INFO, PERKS, SPELLS_BY_ID, SYNERGIES, TRAITS } from '../lib/data';
+import { CLASS_INFO } from '../lib/classInfo';
+import { ALL, BASE_GROUPS, CLASSES, PERKS, SYNERGIES } from '../lib/data';
+import { SPELLS_BY_ID } from '../lib/spells';
+import { TRAITS } from '../lib/traits';
 import { Formula, isFormula } from '../lib/formula';
 import { useFullWidth } from '../lib/useFullWidth';
 import { RichText, Term, TermPhrase } from './Term';

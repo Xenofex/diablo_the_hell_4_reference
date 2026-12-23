@@ -171,6 +171,9 @@ table.matrix.has-sel thead th.col-cls:not(.hl) .rot{color:var(--dim); opacity:.7
 table.matrix tr.sep td{background:#15110d; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:5px 0}
 table.matrix tr.sep .sep-label{position:sticky; left:12px; display:inline-flex; align-items:baseline; gap:8px; font:700 10.5px/1.2 var(--sans); letter-spacing:1px; text-transform:uppercase; color:var(--gold); white-space:nowrap}
 table.matrix tr.sep .sep-label em{font-style:normal; color:var(--dim); font-weight:600; letter-spacing:.3px}
+/* Off-screen spacer rows for the windowed matrix. The div is the row's only height. */
+table.matrix tr.vpad td{padding:0; border:0; background:transparent; line-height:0; font-size:0; vertical-align:top}
+table.matrix tr.vpad td > div{display:block}
 table.matrix thead th.col-name{border-top-left-radius:9px}
 table.matrix thead tr.h1 th:last-child{border-top-right-radius:9px}
 table.matrix tbody tr.mrow:last-child td.col-name{border-bottom-left-radius:9px}
@@ -313,6 +316,7 @@ table.gcs td.gc-desc p:last-child{margin-bottom:0}
 /* ---------- React app additions ---------- */
 #root{min-height:100vh; display:flex; flex-direction:column}
 main.wrap{flex:1; width:100%}
+.route-loading{color:var(--dim); padding-top:28px; padding-bottom:40px; font-size:14px}
 .note-line{margin-top:8px; font-size:13px; color:#e7c680}
 .nav a.on{color:var(--gold2)}
 
@@ -365,6 +369,29 @@ table.spells td.sp-formula{min-width:290px; max-width:420px; font-family:var(--m
 .sp-tag{display:inline-block; margin-right:6px; padding:0 5px; border-radius:4px; border:1px solid var(--line2); font:700 9px/1.5 var(--sans); letter-spacing:.6px; text-transform:uppercase; color:var(--muted)}
 table.spells td.sp-formula .sp-note{font-family:var(--sans); font-size:11.5px}
 table.spells td.sp-magic,table.spells td.sp-mana,table.spells td.sp-book{white-space:nowrap}
+table.spells td.sp-ref{min-width:156px; white-space:nowrap}
+table.spells td.sp-ref .sp-kind{margin-bottom:2px}
+.sp-ref-list{display:flex; flex-direction:column; gap:1px}
+.sp-ref-row{display:flex; align-items:baseline; justify-content:space-between; gap:10px; line-height:1.45}
+.sp-ref-row.tip-trigger{text-decoration:none}
+.sp-ref-lv{font:600 10.5px/1.45 var(--sans); color:var(--dim); letter-spacing:.2px}
+.sp-ref-val{font:700 12.5px/1.45 var(--mono); color:#f3e2b9; font-variant-numeric:tabular-nums}
+.sp-ref-row.na .sp-ref-val{color:var(--dim); font-weight:500}
+.sp-ref-details{margin:0 0 12px; padding:8px 12px; border:1px solid var(--line); border-radius:9px; background:var(--panel); font-size:12.5px; color:var(--muted); max-width:1100px}
+.sp-ref-details summary{cursor:pointer; font-weight:700; color:#e7c680; font-size:12.5px}
+.sp-ref-details[open] summary{margin-bottom:8px}
+.sp-ref-tables{display:flex; flex-wrap:wrap; gap:12px 26px; align-items:flex-start; margin-bottom:10px}
+table.sp-ref-tbl{border-collapse:collapse; font-size:12px}
+table.sp-ref-tbl caption{caption-side:top; text-align:left; padding-bottom:4px; font:700 12px/1.35 var(--serif); color:#e6cf9f; white-space:nowrap}
+table.sp-ref-tbl th,table.sp-ref-tbl td{padding:4px 14px 4px 0; text-align:left; border-bottom:1px solid rgba(51,41,29,.65); white-space:nowrap}
+table.sp-ref-tbl th{font:700 10px/1.2 var(--sans); letter-spacing:.6px; text-transform:uppercase; color:var(--muted)}
+table.sp-ref-tbl td{font-family:var(--mono); color:#d9cdb3}
+table.sp-ref-tbl td:first-child{font-weight:700; color:#f3e2b9}
+table.sp-ref-tbl td .dim{font-size:11px}
+.sp-ref-notes{margin:0; padding-left:18px; font-size:12px; line-height:1.5}
+.sp-ref-notes li{margin-bottom:3px}
+.sp-ref-notes b{color:#e7c680}
+.sp-ref-notes code{font-size:11px}
 .sp-big{font:700 16px/1.2 var(--mono); color:#f3e2b9}
 .sp-unit{font-size:11px; color:var(--muted); font-family:var(--sans)}
 table.spells td.sp-classes{min-width:150px; max-width:230px; line-height:1.4}

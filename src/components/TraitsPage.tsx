@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { fmtMask } from '../lib/format';
-import { TRAITS, TRAIT_USE } from '../lib/data';
+import { TRAIT_USE } from '../lib/data';
+import { TRAITS } from '../lib/traits';
 import { useDebouncedInput } from '../lib/useDebouncedInput';
 
 export default function TraitsPage() {

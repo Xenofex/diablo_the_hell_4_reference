@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { ALL_ENTRIES, GAME_CHANGERS, TRAITS } from '../lib/data';
+import { ALL_ENTRIES } from '../lib/data';
+import { GAME_CHANGERS } from '../lib/gameChangers';
+import { TRAITS } from '../lib/traits';
 import { templateText } from '../lib/format';
 import type { Entry, GameChanger, Trait } from '../types';
 

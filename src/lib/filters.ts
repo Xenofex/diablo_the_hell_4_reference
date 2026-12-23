@@ -1,4 +1,4 @@
-import { classFilter, isValidClassId } from './data';
+import { classFilter, isValidClassId } from './classes';
 
 export type ListType = 'all' | 'perk' | 'synergy';
 export type SortMode = 'panel' | 'name' | 'clvl';

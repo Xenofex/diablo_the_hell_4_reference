@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { CLASSES } from '../lib/data';
+import { CLASSES } from '../lib/classes';
 import { AFFIXES, ITEMS_VERSION, DIFFICULTIES, ITEMS_BY_ID, ITEM_CONSTS, MONSTERS } from '../lib/items';
 import {
   DEFAULT_STATE,

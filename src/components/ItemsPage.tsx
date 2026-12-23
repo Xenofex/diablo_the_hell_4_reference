@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { ItemRow } from '../types';
-import { BASE_GROUPS, CLASSES, GROUPS } from '../lib/data';
-import { fmtMask } from '../lib/format';
+import { BASE_GROUPS, CLASSES, GROUPS, fmtMask } from '../lib/classes';
 import {
   ITEM_ENUMS,
   ITEMS,

@@ -1,7 +1,8 @@
 import { Fragment, useCallback, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { EntryKind, ReverseRef } from '../types';
-import { bestRank, BY_ID, CAT_LABEL, classFilter, REQUIRED_BY, TRAITS } from '../lib/data';
+import { bestRank, BY_ID, CAT_LABEL, classFilter, REQUIRED_BY } from '../lib/data';
+import { TRAITS } from '../lib/traits';
 import { buildContextQuery, readDetailContext } from '../lib/filters';
 import { effectText, fmtMask, reqPlain, scopeName, templateText } from '../lib/format';
 import Pills from './Pills';

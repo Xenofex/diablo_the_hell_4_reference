@@ -10,12 +10,17 @@ Package manager: **pnpm** (`packageManager` is pinned in `package.json`; registr
 ```bash
 pnpm install       # dependencies
 pnpm dev           # dev server → http://localhost:5173
-pnpm build         # type-check + bundle → dist/index.html (single self-contained file)
-pnpm preview       # serve the production build
+pnpm build         # type-check + both bundles below
+pnpm preview       # serve dist/ — offline file at /
+pnpm preview:web   # serve dist/web — the split site
 ```
 
-`vite-plugin-singlefile` inlines JS and CSS into `dist/index.html`, and the app uses hash routing, so the built file can be
-double-clicked (`file://`) or dropped anywhere — no server needed.
+`pnpm build` writes two bundles from the same source:
+
+- `dist/index.html` — one self-contained file. `vite-plugin-singlefile` inlines every JS module and the CSS, and the app uses hash routing, so this file can be double-clicked (`file://`) or dropped anywhere. No server needed.
+- `dist/web/` — the same app as separate modules, for publishing. The first response is the shell (top bar, styles, class list). Opening a section then loads that section's catalogue: perks and synergies for the home page, and spells, traits, classes, game changers, or the item database only when that section is opened. Upload this directory to a static host. Hash routing is unchanged, so the host does not need a SPA fallback.
+
+`pnpm build:offline` and `pnpm build:web` build one of the two. The offline build empties `dist/` first, so run `pnpm build` when you want both.
 
 ## What's inside
 
@@ -58,6 +63,18 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
   (`LearnedSpells()`); mana cost (`InitialManaToCast − (slvl−1)·decrement`, min); book quality level / cost and item qlvl / charges;
   range (Incinerate 3, Teleport / Telekinesis 10 tiles) and **cooldowns** (transcribed from `GetSpellCooldownValue()`,
   `thehell2.cpp`, v0.774). Formulas use `MAG` (current Magic), `clvl`, `slvl`, `VIT` (base Vitality) in C++ integer arithmetic.
+  **Reference damage** column: average hit damage at clvl 1 / 20 / 40 / 60 / 80 / 100 / 150 for fixed reference casters —
+  Mage, Elementalist or Warlock, chosen by the **Ref. caster** select (`?ref=Mage|Elementalist|Warlock`; omitted =
+  **Default**, which picks per spell the class with the highest reference damage at clvl 150 among those that can learn it).
+  Each is a pure-Magic build (all 5 stat points per level into Magic, Gain Magic at the highest unlocked rank) with its spell
+  learned to the highest level its Magic and clvl allow (+ Spell Mastery, a Mage-only perk) and its expected damage perks: the
+  spell element's Mastery (where the class can take it) + Spell Power synergy (not available to the Elementalist), at the
+  highest class-allowed rank (class mask, clvl, base-stat minimums) — after those bonuses and the ×4 Fire / Lightning /
+  Arcane multiplier, before monster resistance (Cold / Acid are not ×4; no gear, traits, Fury or game changers). The chosen
+  class is labelled above non-Mage cells; a class that cannot learn the spell (Cold = Elementalist only, Acid = Warlock
+  only, Warlock cannot learn Holy) shows `—`. Computed at runtime in `src/lib/reference.ts` from the formula lines and perk
+  ranks in `perks.json`; hovering a value shows its inputs (MAG, slvl, bonus, min–max), and a collapsible block under the page
+  rules lists the per-class, per-level stats and perks.
   The table has no inner vertical scroller (like the Perks & Synergies matrix) and its header sticks below the top bar; in the
   centred layout the table area scrolls horizontally with the Spell column stuck to the left, while the page stays within the viewport.
 - **Classes** (`#/classes`, `?c=0..5`) — the six base classes as tabs (Warrior, Archer, Mage, Monk, Rogue, Savage). Subclasses of
@@ -271,11 +288,18 @@ src/
   data/items.json           generated item database (base items, monsters, affixes, enums, constants)
   types.ts                  Rank / Entry / Trait / GameChanger / ClassFilter / item database types
   lib/
-    data.ts                 normalised data, class masks, base class groups, BY_ID, REQUIRED_BY, TRAIT_USE, GAME_CHANGERS, GC_REQ_BY, GC_BAN_BY, bestRank(), classCoverage()
+    classes.ts              version, class list, groups, classFilter, fmtMask — the shell's only catalogue
+    data.ts                 perk & synergy entries, BY_ID, REQUIRED_BY, TRAIT_USE, GC_REQ_BY, GC_BAN_BY, bestRank(), classCoverage()
+    spells.ts               spells slice of perks.json (spells page)
+    traits.ts               traits slice (traits, detail, classes)
+    classInfo.ts            subclass overview slice (classes page)
+    gameChangers.ts         game changer slice (game changers page, class term links)
+    routes.ts               lazy page chunks; preloadRoute warms the chunk for a hash
     drops.ts                pure drop/shop rule engine (formulas, state predicates, stateless circumstance helpers, affix eligibility)
     items.ts                items.json access, slugs, filter URL params (q/cls/type/il/drop/sort), type groups, display helpers
+    reference.ts            reference-caster damage model for the Spells table (Mage / Elementalist / Warlock profiles per milestone clvl, formula evaluator, perk ranks)
     formula.tsx             library-free math typesetter: formula string -> native MathML
-    format.ts               fmtMask, effectText, templateText, reqPlain, haystack (search)
+    format.ts               effectText, templateText, reqPlain, haystack (search); re-exports fmtMask
     filters.ts              URL search-param <-> filter state, detail context (?cls=&clvl=)
     useFullWidth.ts         reacts to the top bar's Full width toggle (body.full-width)
     useScrollSync.ts        mirrors horizontal scroll from a split table body to its sticky header
@@ -283,7 +307,7 @@ src/
   components/
     TopBar.tsx  FilterBar.tsx  PerksSynergiesPage.tsx  PerkTable.tsx  Pills.tsx
     DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  GameChangersPage.tsx  SpellsPage.tsx  ClassesPage.tsx  Term.tsx  NotFoundPage.tsx
-    ItemsPage.tsx  ItemDetailPage.tsx  DropRulesPage.tsx
+    ItemsPage.tsx  ItemDetailPage.tsx  DropRulesPage.tsx  InfoTip.tsx (shared portal HTML tooltip)
   App.tsx                   routes + footer
   main.tsx                  HashRouter bootstrap
   styles.css                all styling (CSS variables, dark theme)
