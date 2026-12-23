@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { ItemRow } from '../types';
 import { BASE_GROUPS, CLASSES, GROUPS, fmtMask } from '../lib/classes';
@@ -37,6 +37,7 @@ import {
 import { useFullWidth } from '../lib/useFullWidth';
 import { useScrollSync } from '../lib/useScrollSync';
 import { useAutoFullWidth } from '../lib/useAutoFullWidth';
+import { useColumnWidths } from '../lib/useColumnWidths';
 import { useDebouncedInput } from '../lib/useDebouncedInput';
 
 const PAGE = 150;
@@ -126,7 +127,6 @@ export default function ItemsPage() {
   const { headRef, bodyRef, onBodyScroll, resetScroll } = useScrollSync();
   const search = useDebouncedInput(filters.q, q => updateFilters({ q }));
   const bodyTableRef = useRef<HTMLTableElement>(null);
-  const [colWidths, setColWidths] = useState<number[] | null>(null);
   const lastSpKey = useRef<string | null>(null);
 
   const setPage = (p: number) => {
@@ -223,35 +223,8 @@ export default function ItemsPage() {
   const { autoWide, style: wideStyle } = useAutoFullWidth(!fullWidth, bodyTableRef, `${spKey}|${effPage}`, 'max-content', ITEMS_TABLE_MAX_W);
 
   // Centred layout: the item table is split into a sticky header table and a horizontally
-  // scrolling body table. Measure the body columns and mirror their widths onto the header.
-  useLayoutEffect(() => {
-    if (fullWidth) {
-      setColWidths(null);
-      return;
-    }
-    const table = bodyTableRef.current;
-    if (!table) return;
-    let raf = 0;
-    const measure = () => {
-      const row = table.querySelector('tbody tr');
-      if (!row) return;
-      const next = Array.from(row.children).map(td => Math.round(td.getBoundingClientRect().width * 100) / 100);
-      setColWidths(prev => (prev && prev.length === next.length && prev.every((w, i) => Math.abs(w - next[i]) < 0.5) ? prev : next));
-    };
-    measure();
-    const ro = new ResizeObserver(() => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        measure();
-      });
-    });
-    ro.observe(table);
-    return () => {
-      ro.disconnect();
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [fullWidth, rows, effPage, autoWide]);
+  // scrolling body table. Mirror the body column widths onto the header.
+  const colWidths = useColumnWidths(!fullWidth && rows.length > 0, bodyTableRef, `${effPage}:${shown[0]?.item.id ?? ''}`);
 
   const headWidth = colWidths ? colWidths.reduce((a, b) => a + b, 0) : null;
   const itemHead = (
