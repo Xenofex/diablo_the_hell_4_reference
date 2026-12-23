@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { ItemRow } from '../types';
 import { BASE_GROUPS, CLASSES, GROUPS } from '../lib/data';
@@ -14,9 +14,9 @@ import {
   classFilterAvailable,
   defenseText,
   dmgText,
+  filteredItems,
   itemClassMask,
   itemCodeLabel,
-  itemHaystack,
   itemHref,
   itemLocLabel,
   itemTypeLabel,
@@ -69,11 +69,14 @@ export default function ItemsPage() {
     setVisibleState(n);
   };
   const spKey = sp.toString();
+  const lastSpKey = useRef(spKey);
 
   useEffect(() => {
     document.title = 'Items — The Hell 4 Item Database';
   }, []);
   useEffect(() => {
+    if (lastSpKey.current === spKey) return; // initial mount: keep the expanded count we came back with
+    lastSpKey.current = spKey;
     persistedVisible = PAGE;
     setVisibleState(PAGE);
   }, [spKey]);
@@ -127,33 +130,12 @@ export default function ItemsPage() {
   const typeIds = useMemo(() => new Set(typeGroups.flatMap(g => g.options.map(o => o.id))), [typeGroups]);
   const effType = typeIds.has(filters.type) ? filters.type : '';
 
-  const rows = useMemo(() => {
-    const tokens = filters.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const out: { item: ItemRow; mask: number }[] = [];
-    for (const item of clsRows) {
-      if (!matchesTypeOption(item, effType)) continue;
-      if (filters.ilMin != null && item.il < filters.ilMin) continue;
-      if (filters.ilMax != null && item.il > filters.ilMax) continue;
-      if (filters.dropOnly && item.ch === 0) continue;
-      if (tokens.length) {
-        const h = itemHaystack(item);
-        let ok = true;
-        for (const t of tokens) {
-          if (!h.includes(t)) {
-            ok = false;
-            break;
-          }
-        }
-        if (!ok) continue;
-      }
-      out.push({ item, mask: staticSourceMask(item, ITEM_CONSTS, MONSTERS) });
-    }
-    if (filters.sort === 'name') out.sort((a, b) => a.item.n.localeCompare(b.item.n) || a.item.id - b.item.id);
-    else if (filters.sort === 'id') out.sort((a, b) => a.item.id - b.item.id);
-    else if (filters.sort === 'dmg') out.sort((a, b) => b.item.dmg[3] - a.item.dmg[3] || b.item.dmg[2] - a.item.dmg[2] || a.item.id - b.item.id);
-    else out.sort((a, b) => (a.item.ch === 0 ? 1 : 0) - (b.item.ch === 0 ? 1 : 0) || a.item.il - b.item.il || a.item.id - b.item.id);
-    return out;
-  }, [filters, clsRows, effType]);
+  const rows = useMemo(
+    () => filteredItems(filters).map(item => ({ item, mask: staticSourceMask(item, ITEM_CONSTS, MONSTERS) })),
+    [filters],
+  );
+  // carry the current filter/sort query to the detail page so it can offer prev / next navigation
+  const listState = useMemo(() => ({ itemsList: sp.toString() }), [sp]);
 
   const shown = rows.slice(0, visible);
   const withSource = rows.reduce((n, r) => n + (r.mask ? 1 : 0), 0);
@@ -303,9 +285,9 @@ export default function ItemsPage() {
                     const dmg = dmgText(item);
                     const cls = mask === 0 ? 'no-src' : '';
                     return (
-                      <tr key={item.id} className={cls} onClick={() => navigate(href)}>
+                      <tr key={item.id} className={cls} onClick={() => navigate(href, { state: listState })}>
                         <td className="it-name">
-                          <Link className="nm" to={href} onClick={e => e.stopPropagation()}>
+                          <Link className="nm" to={href} state={listState} onClick={e => e.stopPropagation()}>
                             {item.n}
                           </Link>
                           {item.m === 1 && <span className="chip mini cmode">Classic only</span>}

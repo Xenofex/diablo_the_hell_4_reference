@@ -12,12 +12,15 @@ import {
   MONSTERS,
   affixEffectText,
   baseEffectText,
+  filteredItems,
   findItem,
   fmtRange,
   itemClassMask,
+  itemHref,
   itemLocLabel,
   itemTypeLabel,
   itemTypeOptionLabel,
+  readItemFilters,
   reqParts,
   uniquesForLine,
 } from '../lib/items';
@@ -474,6 +477,17 @@ export default function ItemDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const item = useMemo(() => (id ? findItem(id) : undefined), [id]);
+
+  // Prev / next within the filtered, sorted list we were opened from (the Items page passes it via history state)
+  const listCtx = useMemo(() => {
+    const raw = (location.state as { itemsList?: string } | null)?.itemsList;
+    if (!raw || !item) return null;
+    const rows = filteredItems(readItemFilters(new URLSearchParams(raw)));
+    const idx = rows.findIndex(r => r.id === item.id);
+    if (idx < 0) return null;
+    return { prev: rows[idx - 1] ?? null, next: rows[idx + 1] ?? null, idx, total: rows.length, itemsList: raw };
+  }, [location.state, item]);
+
   const goBack = useCallback(() => {
     if (location.key !== 'default') navigate(-1);
     else navigate('/items');
@@ -549,6 +563,7 @@ export default function ItemDetailPage() {
 
   const d = derived!;
   const backLink = '/items';
+  const listUrl = listCtx?.itemsList ? `${backLink}?${listCtx.itemsList}` : backLink;
   const fx = item.fx ?? [];
   const reqs = reqParts(item);
   const allowedClasses = CLASSES.map((name, i) => ({ name, i })).filter(c => classGate(item, c.i));
@@ -567,8 +582,46 @@ export default function ItemDetailPage() {
     <main className="wrap">
       <div className="detail">
         <div className="crumbs">
-          <Link to={backLink}>Items</Link> › {item.n}
+          <Link to={listUrl}>Items</Link> › {item.n}
         </div>
+        {listCtx && (
+          <nav className="item-pager" aria-label="Items in the current list">
+            <Link className="back" to={listUrl}>
+              ← Back to list
+            </Link>
+            {listCtx.prev ? (
+              <Link
+                className="pager-btn"
+                to={itemHref(listCtx.prev)}
+                state={{ itemsList: listCtx.itemsList }}
+                title={`Previous: ${listCtx.prev.n}`}
+              >
+                ← Previous
+              </Link>
+            ) : (
+              <span className="pager-btn disabled" aria-disabled="true">
+                ← Previous
+              </span>
+            )}
+            <span className="pager-pos">
+              {listCtx.idx + 1} / {listCtx.total}
+            </span>
+            {listCtx.next ? (
+              <Link
+                className="pager-btn"
+                to={itemHref(listCtx.next)}
+                state={{ itemsList: listCtx.itemsList }}
+                title={`Next: ${listCtx.next.n}`}
+              >
+                Next →
+              </Link>
+            ) : (
+              <span className="pager-btn disabled" aria-disabled="true">
+                Next →
+              </span>
+            )}
+          </nav>
+        )}
         <div className="detail-head">
           <h2>{item.n}</h2>
           <span className="chip kind-perk">{fmtMask(itemClassMask(item))}</span>

@@ -191,6 +191,45 @@ export function buildItemsQuery(f: ItemFilters): URLSearchParams {
   return sp;
 }
 
+/**
+ * Rows of the item browser for a filter state, in display order. Shared by the Items page and the detail page's
+ * prev / next navigation so both see the same filtered, sorted list.
+ */
+export function filteredItems(f: ItemFilters): ItemRow[] {
+  const clsRows = f.cls === 'all' ? ITEMS : ITEMS.filter(it => classFilterAvailable(it, f.cls));
+  const typeIds = new Set<string>();
+  for (const it of clsRows) {
+    const o = itemTypeOption(it);
+    if (o) typeIds.add(o.id);
+  }
+  const effType = typeIds.has(f.type) ? f.type : '';
+  const tokens = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const out: ItemRow[] = [];
+  for (const item of clsRows) {
+    if (!matchesTypeOption(item, effType)) continue;
+    if (f.ilMin != null && item.il < f.ilMin) continue;
+    if (f.ilMax != null && item.il > f.ilMax) continue;
+    if (f.dropOnly && item.ch === 0) continue;
+    if (tokens.length) {
+      const h = itemHaystack(item);
+      let ok = true;
+      for (const t of tokens) {
+        if (!h.includes(t)) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+    }
+    out.push(item);
+  }
+  if (f.sort === 'name') out.sort((a, b) => a.n.localeCompare(b.n) || a.id - b.id);
+  else if (f.sort === 'id') out.sort((a, b) => a.id - b.id);
+  else if (f.sort === 'dmg') out.sort((a, b) => b.dmg[3] - a.dmg[3] || b.dmg[2] - a.dmg[2] || a.id - b.id);
+  else out.sort((a, b) => (a.ch === 0 ? 1 : 0) - (b.ch === 0 ? 1 : 0) || a.il - b.il || a.id - b.id);
+  return out;
+}
+
 /* ====================================================================== */
 /* Display helpers                                                         */
 /* ====================================================================== */
