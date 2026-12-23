@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "The Hell 4 Reference — classes, perks, spells, traits, and items for the Diablo 1 mod",
+  "description": "The Hell 4 Reference — classes, perks, spells, traits, shrines, and items for the Diablo 1 mod",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && vite build --mode web && node scripts/check-split.mjs",

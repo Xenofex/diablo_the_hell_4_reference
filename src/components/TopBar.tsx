@@ -9,6 +9,7 @@ const warmPerks = warm('/');
 const warmTraits = warm('/traits');
 const warmSpells = warm('/spells');
 const warmItems = warm('/items');
+const warmShrines = warm('/shrines');
 const warmGameChangers = warm('/game-changers');
 
 const WIDTH_KEY = 'th4-width';
@@ -20,7 +21,8 @@ export default function TopBar() {
   const onTraits = pathname.startsWith('/traits');
   const onGcs = pathname.startsWith('/game-changers');
   const onItems = pathname.startsWith('/items') || pathname.startsWith('/item/');
-  const onPerks = !onSpells && !onClasses && !onTraits && !onGcs && !onItems;
+  const onShrines = pathname.startsWith('/shrines');
+  const onPerks = !onSpells && !onClasses && !onTraits && !onGcs && !onItems && !onShrines;
 
   // Layout width preference: full viewport width (default) or centred 1240px
   const [fullWidth, setFullWidth] = useState<boolean>(() => {
@@ -65,6 +67,9 @@ export default function TopBar() {
             </Link>
             <Link to="/items" className={onItems ? 'on' : ''} onMouseEnter={warmItems} onFocus={warmItems}>
               Items
+            </Link>
+            <Link to="/shrines" className={onShrines ? 'on' : ''} onMouseEnter={warmShrines} onFocus={warmShrines}>
+              Shrines
             </Link>
             <Link to="/game-changers" className={onGcs ? 'on' : ''} onMouseEnter={warmGameChangers} onFocus={warmGameChangers}>
               Game Changers

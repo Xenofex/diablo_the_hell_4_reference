@@ -57,6 +57,14 @@ test('traits page renders', async ({ page }) => {
   await expect(page.getByText('Chosen at character creation')).toBeVisible();
 });
 
+test('shrines page lists Mysterious and its message', async ({ page }) => {
+  await page.goto('/#/shrines');
+  await expect(page.getByRole('heading', { name: 'Shrines' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Mysterious', exact: true })).toBeVisible();
+  await expect(page.getByText('One can learn only by making mistakes')).toBeVisible();
+  await expect(page.getByRole('cell', { name: "Murphy's", exact: true })).toBeVisible();
+});
+
 test('game changers page renders', async ({ page }) => {
   await page.goto('/#/game-changers');
   await expect(page.getByRole('heading', { name: 'Game Changers' })).toBeVisible();

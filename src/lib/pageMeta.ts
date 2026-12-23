@@ -6,7 +6,7 @@ export const SITE_NAME = 'The Hell 4 Reference';
 
 /** Hash routes share one HTML file. index.html holds the preview tags; each page refreshes them after load. */
 export const DEFAULT_DESCRIPTION =
-  'Browse perks, synergies, traits, spells, classes, and item drop rules for the Diablo 1 mod The Hell 4.';
+  'Browse perks, synergies, traits, spells, classes, shrines, and item drop rules for the Diablo 1 mod The Hell 4.';
 
 export function pageTitle(page: string): string {
   return `${page} — ${SITE_NAME}`;

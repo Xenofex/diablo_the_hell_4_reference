@@ -11,6 +11,7 @@ import {
   ItemDetailPage,
   ItemsPage,
   PerksSynergiesPage,
+  ShrinesPage,
   SpellsPage,
   TraitsPage,
   preloadRoute,
@@ -96,6 +97,7 @@ export default function App() {
             <Route path="/item/:id" element={<ItemDetailPage />} />
             <Route path="/items/drop-rules" element={<DropRulesPage />} />
             <Route path="/drop-rules" element={<Navigate to="/items/drop-rules" replace />} />
+            <Route path="/shrines" element={<ShrinesPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
           <RouteTracker />
@@ -105,7 +107,8 @@ export default function App() {
         <b>Source:</b> compiled from The Hell 4 v{VERSION} source (<code>PerksData.cpp</code>, <code>SynergyData.cpp</code>,{' '}
         <code>Perks.cpp</code>, <code>Traits.cpp</code>, <code>GameChangers.cpp</code>, <code>Spells.cpp</code>,{' '}
         <code>Missile.cpp</code>, <code>SpellPanel.cpp</code>, <code>th2_proposals.cpp</code>, <code>Item.cpp</code>,{' '}
-        <code>Player.cpp</code>, <code>BaseItems.cpp</code>, <code>thehell4.rc</code>) as published in{' '}
+        <code>Player.cpp</code>, <code>BaseItems.cpp</code>, <code>thehell4.rc</code>, <code>Object.cpp</code>,{' '}
+        <code>dataseg.cpp</code>) as published in{' '}
         <a href="https://github.com/roboserg/the-hell-4-src" target="_blank" rel="noopener noreferrer">
           roboserg/the-hell-4-src
         </a>{' '}
@@ -120,6 +123,9 @@ export default function App() {
         <br />
         <b>Classes:</b> stats &amp; gear from <code>FullPlayerClasses[]</code>, base damage from <code>CalcCharParams()</code>, base
         life/mana from <code>LimitPlayerParams()</code>, descriptions from <code>thehell4.rc</code>.
+        <br />
+        <b>Shrines:</b> names from <code>ShrineNamesPtr[]</code>, effects from <code>ApplyShrineEffect()</code>, messages from{' '}
+        <code>OnScreenMessages[]</code>. Blessings last until the next level load.
         <br />
         <b>Items:</b> base items, affixes, uniques &amp; monsters from <code>BaseItems.cpp</code>, <code>Affixes.cpp</code>,{' '}
         <code>UniqueItems.cpp</code>, <code>BaseMonster.cpp</code>, <code>Item.cpp</code>, <code>thehell2.cpp</code>,{' '}
