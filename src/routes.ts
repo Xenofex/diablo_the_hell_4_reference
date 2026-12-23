@@ -14,6 +14,7 @@ export const loadClassesPage = () => import('./components/ClassesPage');
 export const loadItemsPage = () => import('./components/ItemsPage');
 export const loadItemDetailPage = () => import('./components/ItemDetailPage');
 export const loadDropRulesPage = () => import('./components/DropRulesPage');
+export const loadShrinesPage = () => import('./components/ShrinesPage');
 
 export const PerksSynergiesPage = lazy(loadPerksPage);
 export const DetailPage = lazy(loadDetailPage);
@@ -24,6 +25,7 @@ export const ClassesPage = lazy(loadClassesPage);
 export const ItemsPage = lazy(loadItemsPage);
 export const ItemDetailPage = lazy(loadItemDetailPage);
 export const DropRulesPage = lazy(loadDropRulesPage);
+export const ShrinesPage = lazy(loadShrinesPage);
 
 const LOADERS: { test: (path: string) => boolean; load: () => Promise<unknown> }[] = [
   { test: p => p.startsWith('/item/'), load: loadItemDetailPage },
@@ -34,6 +36,7 @@ const LOADERS: { test: (path: string) => boolean; load: () => Promise<unknown> }
   { test: p => p === '/game-changers' || p.startsWith('/game-changers/'), load: loadGameChangersPage },
   { test: p => p === '/spells' || p.startsWith('/spells/'), load: loadSpellsPage },
   { test: p => p === '/classes' || p.startsWith('/classes/'), load: loadClassesPage },
+  { test: p => p === '/shrines' || p.startsWith('/shrines/'), load: loadShrinesPage },
   { test: p => p === '/', load: loadPerksPage },
 ];
 

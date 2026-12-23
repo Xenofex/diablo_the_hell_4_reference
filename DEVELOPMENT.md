@@ -2,7 +2,7 @@
 
 Player-facing overview: [README.md](README.md).
 
-This file is how the app is built. It is a browser database for the perks, synergies, traits, game changers, spells, classes, base items and drop rules of the Diablo 1 mod **The Hell 4**, generated from its v0.774 C++ source.
+This file is how the app is built. It is a browser database for the perks, synergies, traits, game changers, spells, shrines, classes, base items and drop rules of the Diablo 1 mod **The Hell 4**, generated from its v0.774 C++ source.
 React 19 + TypeScript + Vite + React Router (HashRouter). No backend.
 
 ## Run
@@ -315,6 +315,7 @@ src/
     traits.ts               traits slice (traits, detail, classes)
     classInfo.ts            subclass overview slice (classes page)
     gameChangers.ts         game changer slice (game changers page, class term links)
+    shrines.ts              shrine names, effects, and on-screen messages (shrines page)
     routes.ts               lazy page chunks; preloadRoute warms the chunk for a hash
     drops.ts                public entry for the drop/shop rule engine; re-exports src/lib/drops/
     drops/                  state, formulas, gates, class pools, context, source predicates, verdicts, stateless helpers, affixes
@@ -329,7 +330,7 @@ src/
     useScrollRestoration.ts per-history-entry window scroll memory
   components/
     TopBar.tsx  FilterBar.tsx  PerksSynergiesPage.tsx  PerkTable.tsx  Pills.tsx
-    DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  GameChangersPage.tsx  SpellsPage.tsx  ClassesPage.tsx  Term.tsx  NotFoundPage.tsx
+    DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  GameChangersPage.tsx  SpellsPage.tsx  ClassesPage.tsx  ShrinesPage.tsx  Term.tsx  NotFoundPage.tsx
     ItemsPage.tsx  ItemDetailPage.tsx  DropRulesPage.tsx  InfoTip.tsx (shared portal HTML tooltip)
   App.tsx                   routes + footer
   main.tsx                  HashRouter bootstrap

@@ -1,6 +1,6 @@
 # The Hell 4 Reference
 
-A browser reference for **[Diablo: The Hell 4](https://www.patreon.com/thmod/about)**, the Diablo 1 mod. Compare classes, plan perks and synergies, read traits and game changers, check spell damage, and see which base items can drop.
+A browser reference for **[Diablo: The Hell 4](https://www.patreon.com/thmod/about)**, the Diablo 1 mod. Compare classes, plan perks and synergies, read traits, shrines, and game changers, check spell damage, and see which base items can drop.
 
 **[Open the reference](https://xenofex.github.io/diablo_the_hell_4_reference/)**
 
@@ -21,6 +21,7 @@ The source is read from **[roboserg/the-hell-4-src](https://github.com/roboserg/
 | Traits | 112 |
 | Spells | 61 |
 | Game changers | 29 |
+| Shrines | 35 |
 | Base items | 2,895 |
 
 ## What you can look up
@@ -48,6 +49,10 @@ Each trait's benefit, its penalty, and which classes can take it.
 Book text, damage type, mana, the Magic needed to learn the spell, which classes can learn it, cooldowns, and the damage or heal formula.
 
 **Ref. damage** is the average hit at levels 1, 20, 40, 60, 80, 100, and 150 for a pure-Magic Mage, Elementalist, or Warlock. **Ref. caster** picks the class. **Default** uses, for each spell, whichever of those three can learn it and hits hardest at level 150. The estimate includes that class's damage perks at the highest rank it can take, and it stops before monster resistance. Gear, traits, Fury, and game changers are left out. Hover a number to see the Magic, spell level, and damage range behind it.
+
+### Shrines
+
+Each shrine’s effect and the message it shows when activated.
 
 ### Game changers
 
