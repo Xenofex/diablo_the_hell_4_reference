@@ -108,7 +108,7 @@ export default function DropRulesPage() {
     <main className="wrap">
       <div className="detail rules">
         <div className="crumbs">
-          <Link to="/">Browse</Link> › <Link to="/items">Items</Link> › Drop Rules
+          <Link to="/">Home</Link> › <Link to="/items">Items</Link> › Drop Rules
         </div>
         <div className="detail-head">
           <h2>Drop Rules</h2>

@@ -11,8 +11,7 @@ export default function TopBar() {
   const onTraits = pathname.startsWith('/traits');
   const onGcs = pathname.startsWith('/game-changers');
   const onItems = pathname.startsWith('/items') || pathname.startsWith('/item/');
-  const onRules = pathname.startsWith('/drop-rules');
-  const onBrowse = !onSpells && !onClasses && !onTraits && !onGcs && !onItems && !onRules;
+  const onPerks = !onSpells && !onClasses && !onTraits && !onGcs && !onItems;
 
   // Layout width preference: full viewport width (default) or centred 1240px
   const [fullWidth, setFullWidth] = useState<boolean>(() => {
@@ -43,23 +42,20 @@ export default function TopBar() {
         </Link>
         <div className="top-right">
           <nav className="nav">
-            <Link to="/" className={onBrowse ? 'on' : ''}>
-              Browse
+            <Link to="/classes" className={onClasses ? 'on' : ''}>
+              Classes
+            </Link>
+            <Link to="/" className={onPerks ? 'on' : ''}>
+              Perks &amp; Synergies
+            </Link>
+            <Link to="/traits" className={onTraits ? 'on' : ''}>
+              Traits
             </Link>
             <Link to="/spells" className={onSpells ? 'on' : ''}>
               Spells
             </Link>
             <Link to="/items" className={onItems ? 'on' : ''}>
               Items
-            </Link>
-            <Link to="/drop-rules" className={onRules ? 'on' : ''}>
-              Drop Rules
-            </Link>
-            <Link to="/classes" className={onClasses ? 'on' : ''}>
-              Classes
-            </Link>
-            <Link to="/traits" className={onTraits ? 'on' : ''}>
-              Traits
             </Link>
             <Link to="/game-changers" className={onGcs ? 'on' : ''}>
               Game Changers

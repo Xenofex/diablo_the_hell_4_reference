@@ -481,7 +481,7 @@ export default function ItemDetailPage() {
   // Prev / next within the filtered, sorted list we were opened from (the Items page passes it via history state)
   const listCtx = useMemo(() => {
     const raw = (location.state as { itemsList?: string } | null)?.itemsList;
-    if (!raw || !item) return null;
+    if (raw == null || !item) return null;
     const rows = filteredItems(readItemFilters(new URLSearchParams(raw)));
     const idx = rows.findIndex(r => r.id === item.id);
     if (idx < 0) return null;
@@ -632,7 +632,7 @@ export default function ItemDetailPage() {
           {uncommon && <span className="chip cat-OTHER">Uncommon</span>}
           {item.ch === 0 && <span className="chip gc-tag harder">never drops</span>}
           {item.ch === 2 && <span className="chip gc-tag challenge">double weight</span>}
-          <Link className="chip-link" to="/drop-rules">
+          <Link className="chip-link" to="/items/drop-rules">
             Drop Rules →
           </Link>
         </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { ItemRow } from '../types';
 import { BASE_GROUPS, CLASSES, GROUPS } from '../lib/data';
@@ -34,10 +34,67 @@ import {
   STATIC_SOURCE_HINT,
   staticSourceMask,
 } from '../lib/drops';
+import { useFullWidth } from '../lib/useFullWidth';
+import { useScrollSync } from '../lib/useScrollSync';
+import { useAutoFullWidth } from '../lib/useAutoFullWidth';
+import { useDebouncedInput } from '../lib/useDebouncedInput';
 
 const PAGE = 150;
-/** Survives route remounts so Back from a detail page restores the expanded list before scroll restoration. */
-let persistedVisible = PAGE;
+/** The 8-column item table reads worse when stretched across very wide screens. Keep in sync with --items-table-max-w. */
+const ITEMS_TABLE_MAX_W = 1800;
+/** Survives route remounts so Back from a detail page restores the current page before scroll restoration. */
+let persistedPage = 1;
+let persistedKey: string | null = null;
+
+function pageNumbers(current: number, total: number): (number | '…')[] {
+  if (total <= 9) return Array.from({ length: total }, (_, i) => i + 1);
+  const set = new Set<number>([1, total, current, current - 1, current + 1]);
+  if (current <= 4) for (let n = 2; n <= 5; n++) set.add(n);
+  if (current >= total - 3) for (let n = total - 4; n <= total - 1; n++) set.add(n);
+  const sorted = [...set].filter(n => n >= 1 && n <= total).sort((a, b) => a - b);
+  const out: (number | '…')[] = [];
+  for (let i = 0; i < sorted.length; i++) {
+    if (i > 0 && sorted[i] - sorted[i - 1] > 1) out.push('…');
+    out.push(sorted[i]);
+  }
+  return out;
+}
+
+function ItemsPager({ page, totalPages, onPage }: { page: number; totalPages: number; onPage: (p: number) => void }) {
+  if (totalPages <= 1) return null;
+  return (
+    <nav className="items-pager" aria-label="Item pages">
+      <button type="button" className="pg-btn" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+        ← Previous
+      </button>
+      <span className="pg-nums">
+        {pageNumbers(page, totalPages).map((p, i) =>
+          p === '…' ? (
+            <span key={'gap-' + i} className="pg-gap">
+              …
+            </span>
+          ) : (
+            <button
+              key={p}
+              type="button"
+              className={'pg-btn pg-num' + (p === page ? ' on' : '')}
+              aria-current={p === page ? 'page' : undefined}
+              onClick={() => onPage(p)}
+            >
+              {p}
+            </button>
+          ),
+        )}
+      </span>
+      <button type="button" className="pg-btn" disabled={page >= totalPages} onClick={() => onPage(page + 1)}>
+        Next →
+      </button>
+      <span className="pg-pos">
+        Page {page} of {totalPages}
+      </span>
+    </nav>
+  );
+}
 
 /** Static base-level source pills (TH4 mode, no character state) — hover explains the rule for each source. */
 function SourcePills({ mask }: { mask: number }) {
@@ -63,23 +120,39 @@ export default function ItemsPage() {
   const [sp, setSp] = useSearchParams();
   const navigate = useNavigate();
   const filters = useMemo<ItemFilters>(() => readItemFilters(sp), [sp]);
-  const [visible, setVisibleState] = useState(persistedVisible);
-  const setVisible = (n: number) => {
-    persistedVisible = n;
-    setVisibleState(n);
-  };
   const spKey = sp.toString();
-  const lastSpKey = useRef(spKey);
+  const [page, setPageState] = useState(() => (persistedKey === spKey ? persistedPage : 1));
+  const fullWidth = useFullWidth();
+  const { headRef, bodyRef, onBodyScroll, resetScroll } = useScrollSync();
+  const search = useDebouncedInput(filters.q, q => updateFilters({ q }));
+  const bodyTableRef = useRef<HTMLTableElement>(null);
+  const [colWidths, setColWidths] = useState<number[] | null>(null);
+  const lastSpKey = useRef<string | null>(null);
+
+  const setPage = (p: number) => {
+    persistedPage = p;
+    persistedKey = spKey;
+    setPageState(p);
+  };
+  const goToPage = (p: number) => {
+    resetScroll();
+    window.scrollTo({ top: 0, left: 0 });
+    setPage(p);
+  };
 
   useEffect(() => {
     document.title = 'Items — The Hell 4 Item Database';
   }, []);
   useEffect(() => {
-    if (lastSpKey.current === spKey) return; // initial mount: keep the expanded count we came back with
+    if (lastSpKey.current === spKey) return;
+    const first = lastSpKey.current === null;
     lastSpKey.current = spKey;
-    persistedVisible = PAGE;
-    setVisibleState(PAGE);
-  }, [spKey]);
+    if (first && persistedKey === spKey) return; // initial mount: keep the page we came back to
+    persistedPage = 1;
+    persistedKey = spKey;
+    setPageState(1);
+    resetScroll();
+  }, [spKey, resetScroll]);
 
   // "/" focuses the search box, Escape clears it (same as the perk browser)
   useEffect(() => {
@@ -96,7 +169,7 @@ export default function ItemsPage() {
         }
       } else if (ev.key === 'Escape' && el && el.id === 'iq') {
         el.blur();
-        updateFilters({ q: '' });
+        search.clear();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -137,20 +210,124 @@ export default function ItemsPage() {
   // carry the current filter/sort query to the detail page so it can offer prev / next navigation
   const listState = useMemo(() => ({ itemsList: sp.toString() }), [sp]);
 
-  const shown = rows.slice(0, visible);
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE));
+  const effPage = Math.min(page, totalPages);
+  const pageStart = rows.length ? (effPage - 1) * PAGE : 0;
+  const shown = rows.slice(pageStart, pageStart + PAGE);
+  const pageEnd = pageStart + shown.length;
   const withSource = rows.reduce((n, r) => n + (r.mask ? 1 : 0), 0);
+
+  const { autoWide, style: wideStyle } = useAutoFullWidth(!fullWidth, bodyTableRef, `${spKey}|${effPage}`, 'max-content', ITEMS_TABLE_MAX_W);
+
+  // Centred layout: the item table is split into a sticky header table and a horizontally
+  // scrolling body table. Measure the body columns and mirror their widths onto the header.
+  useLayoutEffect(() => {
+    if (fullWidth) {
+      setColWidths(null);
+      return;
+    }
+    const table = bodyTableRef.current;
+    if (!table) return;
+    let raf = 0;
+    const measure = () => {
+      const row = table.querySelector('tbody tr');
+      if (!row) return;
+      const next = Array.from(row.children).map(td => Math.round(td.getBoundingClientRect().width * 100) / 100);
+      setColWidths(prev => (prev && prev.length === next.length && prev.every((w, i) => Math.abs(w - next[i]) < 0.5) ? prev : next));
+    };
+    measure();
+    const ro = new ResizeObserver(() => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        measure();
+      });
+    });
+    ro.observe(table);
+    return () => {
+      ro.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [fullWidth, rows, effPage, autoWide]);
+
+  const headWidth = colWidths ? colWidths.reduce((a, b) => a + b, 0) : null;
+  const itemHead = (
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Type</th>
+        <th className="num">iLvl</th>
+        <th>Damage / defence</th>
+        <th>Requirements (min–max)</th>
+        <th>Classes</th>
+        <th className="num">Price</th>
+        <th>Sources (static)</th>
+      </tr>
+    </thead>
+  );
+  const itemBody = (
+    <tbody>
+      {shown.map(({ item, mask }) => {
+        const href = itemHref(item);
+        const def = defenseText(item);
+        const dmg = dmgText(item);
+        const cls = mask === 0 ? 'no-src' : '';
+        return (
+          <tr key={item.id} className={cls} onClick={() => navigate(href, { state: listState })}>
+            <td className="it-name">
+              <Link className="nm" to={href} state={listState} onClick={e => e.stopPropagation()}>
+                {item.n}
+              </Link>
+              {item.m === 1 && <span className="chip mini cmode">Classic only</span>}
+              {item.ch === 0 && <span className="chip mini never">never drops</span>}
+              {item.ch === 2 && <span className="chip mini dbl">×2 weight</span>}
+              <div className="it-sub">
+                #{item.id}
+                {item.n2 ? ` · ${item.n2}` : ''}
+                {item.mc !== 0 ? ` · ${ITEM_ENUMS.magics[item.mc]}` : ''}
+                {item.sp !== 0 ? ` · ${ITEM_ENUMS.spells[item.sp]}` : ''}
+              </div>
+            </td>
+            <td className="it-type">
+              {itemTypeOptionLabel(item)}
+              <div className="it-sub">
+                {itemCodeLabel(item) !== itemTypeOptionLabel(item) ? `${itemCodeLabel(item)} · ` : ''}
+                {itemTypeLabel(item)} · {itemLocLabel(item)}
+              </div>
+            </td>
+            <td className="num">{item.il}</td>
+            <td className="it-stat">
+              {dmg && (
+                <div>
+                  <span className="lbl">DMG</span> {dmg}
+                </div>
+              )}
+              {def && <div>{def}</div>}
+              {!dmg && !def && <span className="dim">—</span>}
+            </td>
+            <td className="it-req">{reqText(item) || <span className="dim">—</span>}</td>
+            <td className="it-cls">{fmtMask(itemClassMask(item))}</td>
+            <td className="num">{item.price[1] ? (item.price[0] === item.price[1] ? item.price[0] : `${item.price[0]}–${item.price[1]}`) : '—'}</td>
+            <td className="it-src">
+              <SourcePills mask={mask} />
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
+  );
 
   return (
     <main className="wrap">
       <div className="detail">
         <div className="crumbs">
-          <Link to="/">Browse</Link> › Items
+          <Link to="/">Home</Link> › Items
         </div>
         <div className="detail-head">
           <h2>Items</h2>
           <span className="chip cat-OTHER">{ITEMS.length} base items</span>
           <span className="chip cat-OTHER">{ITEM_ENUMS.codes.filter(Boolean).length - 1} item codes</span>
-          <Link className="chip-link" to="/drop-rules">
+          <Link className="chip-link" to="/items/drop-rules">
             How drops work →
           </Link>
         </div>
@@ -159,7 +336,7 @@ export default function ItemsPage() {
           sources that can offer it. The list is stateless: the <b>Sources</b> column shows which of the seven sources can give this base in
           principle (base-level rules, not your character). Pick a row for the full <b>How to get it</b> breakdown — Base-stat gates, the
           per-difficulty Monster / Boss / Chest drop table, Griswold / Wirt clvl ranges and unique items — or read the{' '}
-          <Link to="/drop-rules">Drop Rules</Link> for the reasoning in plain words.
+          <Link to="/items/drop-rules">Drop Rules</Link> for the reasoning in plain words.
         </p>
 
         <div className="item-filters">
@@ -168,8 +345,8 @@ export default function ItemsPage() {
               id="iq"
               type="search"
               placeholder="Search name, type, id…  ( press / )"
-              value={filters.q}
-              onChange={e => updateFilters({ q: e.target.value })}
+              value={search.value}
+              onChange={e => search.onChange(e.target.value)}
               autoComplete="off"
               spellCheck={false}
             />
@@ -248,8 +425,14 @@ export default function ItemsPage() {
 
         <div className="list-meta">
           <div>
-            Showing <b>{shown.length}</b> of <b>{rows.length}</b> matching base items ({ITEMS.length} total · {clsRows.length} for the class
-            filter) · <b>{withSource}</b> with at least one source in TH4
+            Showing <b>{rows.length ? pageStart + 1 : 0}–{pageEnd}</b> of <b>{rows.length}</b> matching base items ({ITEMS.length} total ·{' '}
+            {clsRows.length} for the class filter) · <b>{withSource}</b> with at least one source in TH4
+            {totalPages > 1 && (
+              <>
+                {' '}
+                · page <b>{effPage}</b> of <b>{totalPages}</b>
+              </>
+            )}
           </div>
           <div className="hint">
             Damage = min-damage roll / max-damage roll · Requirements = template Min–Max (the drop and shop gates compare the Max column) ·
@@ -264,80 +447,39 @@ export default function ItemsPage() {
           </div>
         ) : (
           <>
-            <div className="table-wrap items-wrap">
-              <table className="items">
-                <thead>
-                  <tr>
-                    <th>Item</th>
-                    <th>Type</th>
-                    <th className="num">iLvl</th>
-                    <th>Damage / defence</th>
-                    <th>Requirements (min–max)</th>
-                    <th>Classes</th>
-                    <th className="num">Price</th>
-                    <th>Sources (static)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map(({ item, mask }) => {
-                    const href = itemHref(item);
-                    const def = defenseText(item);
-                    const dmg = dmgText(item);
-                    const cls = mask === 0 ? 'no-src' : '';
-                    return (
-                      <tr key={item.id} className={cls} onClick={() => navigate(href, { state: listState })}>
-                        <td className="it-name">
-                          <Link className="nm" to={href} state={listState} onClick={e => e.stopPropagation()}>
-                            {item.n}
-                          </Link>
-                          {item.m === 1 && <span className="chip mini cmode">Classic only</span>}
-                          {item.ch === 0 && <span className="chip mini never">never drops</span>}
-                          {item.ch === 2 && <span className="chip mini dbl">×2 weight</span>}
-                          <div className="it-sub">
-                            #{item.id}
-                            {item.n2 ? ` · ${item.n2}` : ''}
-                            {item.mc !== 0 ? ` · ${ITEM_ENUMS.magics[item.mc]}` : ''}
-                            {item.sp !== 0 ? ` · ${ITEM_ENUMS.spells[item.sp]}` : ''}
-                          </div>
-                        </td>
-                        <td className="it-type">
-                          {itemTypeOptionLabel(item)}
-                          <div className="it-sub">
-                            {itemCodeLabel(item) !== itemTypeOptionLabel(item) ? `${itemCodeLabel(item)} · ` : ''}
-                            {itemTypeLabel(item)} · {itemLocLabel(item)}
-                          </div>
-                        </td>
-                        <td className="num">{item.il}</td>
-                        <td className="it-stat">
-                          {dmg && (
-                            <div>
-                              <span className="lbl">DMG</span> {dmg}
-                            </div>
-                          )}
-                          {def && <div>{def}</div>}
-                          {!dmg && !def && <span className="dim">—</span>}
-                        </td>
-                        <td className="it-req">{reqText(item) || <span className="dim">—</span>}</td>
-                        <td className="it-cls">{fmtMask(itemClassMask(item))}</td>
-                        <td className="num">{item.price[1] ? (item.price[0] === item.price[1] ? item.price[0] : `${item.price[0]}–${item.price[1]}`) : '—'}</td>
-                        <td className="it-src">
-                          <SourcePills mask={mask} />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <div className="items-more">
-              {shown.length < rows.length ? (
-                <button type="button" className="btn" onClick={() => setVisible(visible + PAGE)}>
-                  Show {Math.min(PAGE, rows.length - shown.length)} more ({rows.length - shown.length} remaining)
-                </button>
-              ) : (
-                <span className="dim">All {rows.length} matching rows shown.</span>
-              )}
-            </div>
+            <ItemsPager page={effPage} totalPages={totalPages} onPage={goToPage} />
+            {fullWidth ? (
+              <div className="table-wrap items-wrap">
+                <table className="items">
+                  {itemHead}
+                  {itemBody}
+                </table>
+              </div>
+            ) : (
+              <div className={'items-shell' + (autoWide ? ' auto-wide' : '')} style={wideStyle}>
+                <div className="items-head" ref={headRef}>
+                  <table
+                    className={'items items-head-tbl' + (colWidths ? ' synced' : '')}
+                    style={headWidth != null ? { width: headWidth } : undefined}
+                  >
+                    {colWidths && (
+                      <colgroup>
+                        {colWidths.map((w, i) => (
+                          <col key={i} style={{ width: w }} />
+                        ))}
+                      </colgroup>
+                    )}
+                    {itemHead}
+                  </table>
+                </div>
+                <div className="table-wrap items-wrap items-scroll" ref={bodyRef} onScroll={onBodyScroll}>
+                  <table className="items" ref={bodyTableRef}>
+                    {itemBody}
+                  </table>
+                </div>
+              </div>
+            )}
+            <ItemsPager page={effPage} totalPages={totalPages} onPage={goToPage} />
             <div className="src-legend">
               <b>Sources:</b>{' '}
               {SOURCE_KEYS.map((k, i) => (
@@ -357,7 +499,7 @@ export default function ItemsPage() {
         <p className="hint" style={{ marginTop: 10 }}>
           Each item’s detail page shows the Base-stat gates at clvl 20 / 40 / 60 / 80 / 100, the per-difficulty Monster / Boss / Chest drop
           table, the Griswold and Wirt clvl tables, and the base’s unique items. Trait-specific filters are not modelled — see{' '}
-          <Link to="/drop-rules">what is not modelled</Link>.
+          <Link to="/items/drop-rules">what is not modelled</Link>.
         </p>
       </div>
     </main>

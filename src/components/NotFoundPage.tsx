@@ -11,7 +11,7 @@ export default function NotFoundPage() {
       <div className="detail">
         <div className="empty" style={{ marginTop: 24 }}>
           <b>Page not found</b>
-          Unknown route “{location.pathname}”. <Link to="/">Go to Browse</Link>.
+          Unknown route “{location.pathname}”. <Link to="/">Go to Perks &amp; Synergies</Link>.
         </div>
       </div>
     </main>

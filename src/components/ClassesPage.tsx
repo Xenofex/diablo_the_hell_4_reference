@@ -401,7 +401,7 @@ export default function ClassesPage() {
     <main className="wrap">
       <div className="detail">
         <div className="crumbs">
-          <Link to="/">Browse</Link> › Classes
+          <Link to="/">Home</Link> › Classes
         </div>
         <div className="detail-head">
           <h2>Classes</h2>
@@ -409,66 +409,35 @@ export default function ClassesPage() {
           <span className="chip cat-OTHER">{CLASS_INFO.length} subclasses</span>
         </div>
         <p className="lead" style={{ fontSize: 14.5 }}>
-          The six base classes and their subclasses, compiled from <code>FullPlayerClasses[]</code> (<code>th2_proposals.cpp</code>), the
-          class texts in <code>thehell4.rc</code>, the base-damage chain of <code>CalcCharParams()</code> (<code>Item.cpp</code>) and the
-          class life/mana chain of <code>LimitPlayerParams()</code> (<code>Player.cpp</code>).
+          The six base classes and their subclasses. Each subclass uses the same rows in the same order — description, stats (starting
+          value / cap), combat, base damage, base life &amp; mana, Fury, innate skill, starting gear and notes — so the columns can be
+          compared directly. In the <b>Full width</b> layout every subclass of a group sits in one row; in the centred 1240px layout
+          groups with more than four subclasses wrap into tables of four. Trait, game changer and perk names show a short description on
+          hover and open their full entry on click.
         </p>
         <ul className="sp-rules">
           <li>
-            <b>Layout:</b> subclasses of a base class are shown side by side with the same rows in the same order, so the columns can be
-            compared directly: description, stats (starting value / cap), combat, base damage, base life &amp; mana, Fury, innate
-            skill, starting gear, notes. In the <b>Full width</b> layout every subclass of a group sits in one row (all 8 Savages
-            together); in the centred 1240px layout groups with more than four subclasses wrap into tables of four. Trait, game
-            changer and perk names show a short description on hover and open their full entry on click.
-          </li>
-          <li>
             <b>Symbols:</b> <code>clvl</code> = character level, <code>CLVL</code> = character level in Fury / accuracy lines,{' '}
-            <code>Perk(X)</code> = the value of the X perk (0 if not taken). <code>STR</code> / <code>DEX</code> in Base damage are
-            the <b>current</b> stats — base + item bonuses + stat perks. <code>bVIT</code> / <code>bMAG</code> in Base life &amp;
-            mana (and <code>bSTR</code> in the Berserker Fury line) are the <b>base</b> stats — the character's own numbers, without
-            item or perk bonuses (source <code>BaseVitality</code> / <code>BaseMagic</code> / <code>BaseStrength</code>). All
-            arithmetic is C++ integer arithmetic (divisions truncate).
+            <code>Perk(X)</code> = the value of the X perk (0 if not taken). <code>STR</code> / <code>DEX</code> in Base damage are the{' '}
+            <b>current</b> stats — base + item bonuses + stat perks. <code>bVIT</code> / <code>bMAG</code> in Base life &amp; mana (and{' '}
+            <code>bSTR</code> in the Berserker Fury line) are the <b>base</b> stats — the character's own numbers, without item or perk
+            bonuses. All arithmetic uses integer division (truncated).
           </li>
           <li>
-            <b>Base damage</b> is the class part of the hit (weapon and item damage come on top). <code>STR</code> / <code>DEX</code>{' '}
-            here are the current stats, so +STR / +DEX on gear already counts. Weapon cases are listed in the
-            class's own order — intended weapon first, secondary weapons next, <em>any other weapon</em> last. Every alteration is
-            its own line: the plain formula first, then the formula with a trait, game changer or perk. When several could apply, the
-            first matching line is the one the game uses. Labels follow the source item codes: <em>bow</em> covers bows and
-            crossbows (<code>IC_3_BOW</code>), <em>mace</em> = blunt weapons (maces, hammers, clubs), <em>axe</em> = axes and
-            polearms, <em>mallet</em> = throwing hammers, <em>knife</em> = throwing knives / shuriken; <em>left hand</em> is the
-            main hand.
+            <b>Formulas:</b> base damage is the class part of the hit (weapon and item damage come on top). The plain formula is listed
+            first, followed by each trait, game changer or perk variant; when several could apply, the first matching line is the one the
+            game uses. Weapon labels follow the item families: <em>bow</em> covers bows and crossbows, <em>mace</em> = blunt weapons
+            (maces, hammers, clubs), <em>axe</em> = axes and polearms, <em>mallet</em> = throwing hammers, <em>knife</em> = throwing
+            knives / shuriken; <em>left hand</em> is the main hand. Item <code>+VIT</code> / <code>+MAG</code> is added separately, 1
+            life / mana per point (+% with the <Term kind="perk" name="Will to Endure" /> synergy).
           </li>
           <li>
-            <b>
-              With trait <Term kind="trait" name="Grim Deal" />
-            </b>{' '}
-            is a separate row: Grim Deal drops the <Term kind="trait" name="Ranger" /> bonus on the Warrior's bow base damage and
-            reduces the bow base damage of Archer, Scout and Sharpshooter by <code>CLVL / 3</code>%. For every other class it does not
-            change base damage (its AC, life %, mana %, HP regen, DFE, stun threshold and offensive-spell penalties apply elsewhere).
-          </li>
-          <li>
-            <b>Combat:</b> max block = class cap on block chance (melee · arrows — a shield or the right weapon still has to be
-            equipped); inherent DR = damage reduction vs spells and arrows (<code>AddDamageReduction()</code>); melee accuracy =
-            class bonus in <code>CalcPvM_MeleeHitChance()</code>.
-          </li>
-          <li>
-            <b>Base life / mana</b> come from <code>LimitPlayerParams()</code> and use the base stats only: <code>bVIT</code> /{' '}
-            <code>bMAG</code> are the character's own Vitality / Magic, without item bonuses. The default formula is listed first,
-            then the variants with a trait or game changer (same check order). Item <code>+VIT</code> / <code>+MAG</code> is added
-            separately, 1 life / mana per point (+% with the <Term kind="perk" name="Will to Endure" /> synergy; Classic: ×2
-            Warrior life, Mage mana; ×1.5 Archer life and mana). Flat +life / +mana from items, perks and traits is added on top, and % life /
-            mana bonuses multiply only this base pool. After the class formula, trait <Term kind="trait" name="Giant" /> adds{' '}
-            <code>bVIT</code> to life and trait <Term kind="trait" name="Fear the Reaper" /> sets base life to 50. <b>Fury</b> is
-            the class skill <code>PS_22_FURY</code>: lasts 30 + CLVL / 5 s (+10 + CLVL / 6 s with the Fury duration effect, + s per
-            Perk(Rampage)).
-          </li>
-          <li>
-            <b>Innate skill</b> is the free spell-book slot 0 from <code>LearnedSpells()</code>: subclasses inherit the base class
-            skill (Iron Maiden and Gladiatrix get Item Repair instead). Trait <Term kind="trait" name="Mamluk" /> → Item Repair,{' '}
-            <Term kind="trait" name="Paladin" /> → Mana Shield, <Term kind="trait" name="Warlord" /> → Lesser Summon,{' '}
-            <Term kind="trait" name="Hydramancer" /> → Hydra; game changer <Term kind="gc" name="Night Kin" /> or{' '}
-            <Term kind="gc" name="Terminator" /> → Seeing.
+            <b>Combat &amp; innate skill:</b> max block = class cap on block chance (a shield or the right weapon still has to be
+            equipped); inherent DR = damage reduction vs spells and arrows; melee accuracy = class bonus to hit. The innate skill is the
+            free spell-book slot 0: subclasses inherit the base class skill (Iron Maiden and Gladiatrix get Item Repair instead); trait{' '}
+            <Term kind="trait" name="Mamluk" /> → Item Repair, <Term kind="trait" name="Paladin" /> → Mana Shield,{' '}
+            <Term kind="trait" name="Warlord" /> → Lesser Summon, <Term kind="trait" name="Hydramancer" /> → Hydra; game changer{' '}
+            <Term kind="gc" name="Night Kin" /> or <Term kind="gc" name="Terminator" /> → Seeing.
           </li>
         </ul>
 

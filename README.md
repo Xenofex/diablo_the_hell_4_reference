@@ -19,11 +19,11 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
 
 ## What's inside
 
-- **Browse** (`#/`) — all 287 entries (203 perks + 84 synergies) as a wide matrix table. Columns, left to right:
+- **Perks & Synergies** (`#/`) — all 287 entries (203 perks + 84 synergies) as a wide matrix table. Columns, left to right:
   - **Perk / Synergy** (sticky, 226px): name link, category/synergy chip, `N ranks · clvl a–b`, and pills for the positive
     availability requirements only (e.g. `trait Kamikaze`, `single-player`, `game changer Night Kin`). Negative `not …`
     restrictions stay on the detail page to keep the column compact.
-  - **Description** (sticky): the effect template with `X` placeholders, e.g. `+X points to damage in melee combat`.
+  - **Description** (270px): the effect template with `X` placeholders, e.g. `+X points to damage in melee combat`.
   - **Ranks R1–R10**: the value of each rank (multi-value descriptions stack their numbers; descriptions without `%i`
     show `✓`). A cell is highlighted when it is the latest rank unlocked at `Your clvl` (for the selected class, when a single
     class is chosen); ranks above your clvl are dimmed and ranks not open to the selected class are struck through. Hover a
@@ -37,9 +37,10 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
   URL so they survive Back/Forward and can be shared: `#/?cls=0&cat=OFFENSIVE&only=1&clvl=19&q=crit` (`cls`: `all` |
   `g0`..`g5` whole base class | `0`..`30` subclass; `clvl=` empty means "no level").
   The table has no inner vertical scroller: it grows to its full length and scrolls with the page. The two header rows stick
-  below the top bar while scrolling, and the name + description columns stick to the left when the page scrolls horizontally
-  (top bar, filter bar and footer are pinned horizontally via the `--sx` CSS variable). Page scroll position (vertical and
-  horizontal) is remembered per history entry.
+  below the top bar while scrolling, and the name column sticks to the left when the table scrolls horizontally. In the
+  **Full width** layout the page itself scrolls horizontally (top bar, filter bar and footer are pinned horizontally via the
+  `--sx` CSS variable); in the centred 1240px layout the table area scrolls horizontally inside a sticky-header shell and the
+  page stays within the viewport. Page scroll position (vertical and horizontal) is remembered per history entry.
 - **Detail** (`#/perk/:id`, `#/synergy/:id`) — description and the per-rank table (`Rank | Clvl | Classes | Requires | Effect`).
   The `Requires` column carries each rank's prerequisites: prerequisite perk names are clickable links followed by the minimum
   level they must have (`Slayer ≥ 6` = at least 6 points in Slayer; hover text spells it out, e.g. "requires Slayer at least
@@ -57,7 +58,8 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
   (`LearnedSpells()`); mana cost (`InitialManaToCast − (slvl−1)·decrement`, min); book quality level / cost and item qlvl / charges;
   range (Incinerate 3, Teleport / Telekinesis 10 tiles) and **cooldowns** (transcribed from `GetSpellCooldownValue()`,
   `thehell2.cpp`, v0.774). Formulas use `MAG` (current Magic), `clvl`, `slvl`, `VIT` (base Vitality) in C++ integer arithmetic.
-  The table scrolls with the page (no inner scroller, like the Browse matrix) and its header row sticks below the top bar.
+  The table has no inner vertical scroller (like the Perks & Synergies matrix) and its header sticks below the top bar; in the
+  centred layout the table area scrolls horizontally with the Spell column stuck to the left, while the page stays within the viewport.
 - **Classes** (`#/classes`, `?c=0..5`) — the six base classes as tabs (Warrior, Archer, Mage, Monk, Rogue, Savage). Subclasses of
   a base class are compared in **one matrix table per group** (base class highlighted, then the subclasses in order). In the
   **Full width** layout every subclass of the group sits in a single row — all 8 Savage subclasses together (tables with more
@@ -105,6 +107,8 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
     Bow, Staff, Knife, Mallet, Claw, Pistol, Trap, Flask · Armor — Helm, Body armor (light / mid / heavy), Shield, Gloves,
     Boots, Belt · Jewelry — Ring, Amulet · Other — potions / books / relics & misc, Gold; only types that exist in the
     data and, with a class filter set, only types that class can use are offered), itemLevel min/max, sort, droppable-only.
+    The table is paginated (150 rows per page, top and bottom pager); in the centred layout it scrolls horizontally inside the
+    table area with a sticky header, like the Perks & Synergies matrix.
     Each row shows stats, requirements, classes, price and a static **Sources** pill strip (`Mob`, `Boss`, `Chest`,
     `Q.Chest`, `G.Basic`, `G.Prem`, `Wirt`; bright = the base can come from that source in principle in TH4 — base-level
     rules only: ChanceToDrop > 0, TH4 mode bit, code exclusions for bosses / quest chests, itemLevel reach ≤ 178 monsters /
@@ -124,7 +128,7 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
       eligible affixes), and the “Not available from” list.
     - **C · Unique** — every `UniqueItems.cpp` row of the base’s `uniqLine` (name, qualityLevel, set, gold, needed mob /
       boss mlvl on Horror, first dlvl).
-- **Drop Rules** (`#/drop-rules`) — the plain-language explainer behind the item pages: the three ways gear appears; the base
+- **Drop Rules** (`#/items/drop-rules`, a subpage of Items; `#/drop-rules` redirects there) — the plain-language explainer behind the item pages: the three ways gear appears; the base
   stat gates (`Base + floor(clvl/2) + 25`, boss `Base + floor(9·clvl/15) + 10`, shop `Base + floor(clvl/2) + 15`) and the
   requirement cap (`20 + 110·Difficulty + 5·dlvl`) with cap tables; the dlvl monster spawn-pool table and
   `ItemLevelByDungeonLevel` table; the five forms (white, socketed, magic, rare Coliseum-only, unique) and the socket
@@ -134,7 +138,9 @@ double-clicked (`file://`) or dropped anywhere — no server needed.
   DEX 34) with live-computed numbers; and what is not modelled yet.
 - **Layout**: the app fills the viewport width by default (no max-width cap, so the wide table uses the whole screen). The
   **Full width** toggle in the top bar switches to a centred 1240px column and back; the choice is saved in `localStorage`
-  (`th4-width`: `full` | `fixed`, default `full`).
+  (`th4-width`: `full` | `fixed`, default `full`). In the centred layout, the wide tables (Perks & Synergies, Items, Spells)
+  automatically break out to the full viewport width when it is wide enough to fit the whole table without horizontal scrolling;
+  windows only slightly wider than the 1240px column keep the centred, internally scrolling table.
 
 Rules encoded in the data: perk points = `clvl − 1`, synergy points = `clvl / 5`, 1 point per rank, no respec, per-rank values
 are absolute, stat requirements are base stats.
@@ -272,9 +278,10 @@ src/
     format.ts               fmtMask, effectText, templateText, reqPlain, haystack (search)
     filters.ts              URL search-param <-> filter state, detail context (?cls=&clvl=)
     useFullWidth.ts         reacts to the top bar's Full width toggle (body.full-width)
+    useScrollSync.ts        mirrors horizontal scroll from a split table body to its sticky header
     useScrollRestoration.ts per-history-entry window scroll memory
   components/
-    TopBar.tsx  FilterBar.tsx  BrowsePage.tsx  PerkTable.tsx  Pills.tsx
+    TopBar.tsx  FilterBar.tsx  PerksSynergiesPage.tsx  PerkTable.tsx  Pills.tsx
     DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  GameChangersPage.tsx  SpellsPage.tsx  ClassesPage.tsx  Term.tsx  NotFoundPage.tsx
     ItemsPage.tsx  ItemDetailPage.tsx  DropRulesPage.tsx
   App.tsx                   routes + footer

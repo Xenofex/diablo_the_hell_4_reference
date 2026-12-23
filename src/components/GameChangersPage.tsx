@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { GAME_CHANGERS, GC_BAN_BY, GC_REQ_BY } from '../lib/data';
+import { useDebouncedInput } from '../lib/useDebouncedInput';
 import type { Entry } from '../types';
 import Pills from './Pills';
 
@@ -75,6 +76,8 @@ export default function GameChangersPage() {
     setSp(next, { replace: true });
   }
 
+  const search = useDebouncedInput(q, setQ);
+
   const list = useMemo(() => {
     const ql = q.trim().toLowerCase();
     return GAME_CHANGERS.filter(g => {
@@ -88,7 +91,7 @@ export default function GameChangersPage() {
     <main className="wrap">
       <div className="detail">
         <div className="crumbs">
-          <Link to="/">Browse</Link> › Game Changers
+          <Link to="/">Home</Link> › Game Changers
         </div>
         <div className="detail-head">
           <h2>Game Changers</h2>
@@ -108,8 +111,14 @@ export default function GameChangersPage() {
             id="gq"
             type="search"
             placeholder="Search game changers…"
-            value={q}
-            onChange={e => setQ(e.target.value)}
+            value={search.value}
+            onChange={e => search.onChange(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Escape') {
+                e.currentTarget.blur();
+                search.clear();
+              }
+            }}
             autoComplete="off"
           />
         </div>

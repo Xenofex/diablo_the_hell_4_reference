@@ -78,7 +78,7 @@ export default function DetailPage({ kind }: { kind: EntryKind }) {
           ← Back
         </button>
         <div className="crumbs">
-          <Link to="/">Browse</Link> › {e.kind === 'synergy' ? 'Synergies' : <>Perks › {catLabel}</>} › {e.name}
+          <Link to="/">Home</Link> › {e.kind === 'synergy' ? 'Synergies' : <>Perks › {catLabel}</>} › {e.name}
         </div>
         <div className="detail-head">
           <h2>{e.name}</h2>

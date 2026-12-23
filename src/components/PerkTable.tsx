@@ -1,9 +1,12 @@
-import { Fragment } from 'react';
+import { Fragment, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { ClassFilter, Entry, Rank } from '../types';
 import { bestRank, CAT_LABEL, CLASSES, classCoverage, GROUPS, type ClassCoverage } from '../lib/data';
 import { effectText, reqPlain, templateText } from '../lib/format';
 import type { SortMode } from '../lib/filters';
+import { useFullWidth } from '../lib/useFullWidth';
+import { useScrollSync } from '../lib/useScrollSync';
+import { useAutoFullWidth } from '../lib/useAutoFullWidth';
 import Pills from './Pills';
 
 /** Number of rank columns shown on the front page; the rest are behind the "More" column */
@@ -54,6 +57,10 @@ function rankValues(e: Entry, r: Rank): string[] | null {
 
 export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
   const navigate = useNavigate();
+  const fullWidth = useFullWidth();
+  const { headRef, bodyRef, onBodyScroll } = useScrollSync();
+  const bodyTableRef = useRef<HTMLTableElement>(null);
+  const { autoWide, style: wideStyle } = useAutoFullWidth(!fullWidth, bodyTableRef, items);
 
   const selected = cf.id !== 'all';
   const hlCol = (ci: number) => selected && (cf.mask & (1 << ci)) !== 0;
@@ -67,9 +74,8 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
 
   let prevGroup = '';
 
-  return (
-    <div className="matrix-wrap">
-      <table className={'matrix' + (selected ? ' has-sel' : '')}>
+  const tableClass = 'matrix' + (selected ? ' has-sel' : '');
+  const head = (
         <thead>
           <tr className="h1">
             <th className="col-name" rowSpan={2}>
@@ -107,6 +113,8 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
             ))}
           </tr>
         </thead>
+  );
+  const body = (
         <tbody>
           {items.map(e => {
             const cov = classCoverage(e);
@@ -222,7 +230,31 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
             );
           })}
         </tbody>
-      </table>
+  );
+
+  if (fullWidth) {
+    return (
+      <div className="matrix-wrap">
+        <table className={tableClass}>
+          {head}
+          {body}
+        </table>
+      </div>
+    );
+  }
+
+  // Centred layout: the table area scrolls horizontally, not the page. The header is a
+  // separate sticky, clipped table whose scrollLeft is mirrored from the body wrapper.
+  return (
+    <div className={'matrix-shell' + (autoWide ? ' auto-wide' : '')} style={wideStyle}>
+      <div className="matrix-head" ref={headRef}>
+        <table className={tableClass}>{head}</table>
+      </div>
+      <div className="matrix-wrap matrix-scroll" ref={bodyRef} onScroll={onBodyScroll}>
+        <table className={tableClass} ref={bodyTableRef}>
+          {body}
+        </table>
+      </div>
     </div>
   );
 }

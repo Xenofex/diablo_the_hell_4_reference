@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { fmtMask } from '../lib/format';
 import { TRAITS, TRAIT_USE } from '../lib/data';
+import { useDebouncedInput } from '../lib/useDebouncedInput';
 
 export default function TraitsPage() {
   const [sp, setSp] = useSearchParams();
@@ -18,6 +19,8 @@ export default function TraitsPage() {
     setSp(next, { replace: true });
   }
 
+  const search = useDebouncedInput(q, setQ);
+
   const list = useMemo(() => {
     const ql = q.trim().toLowerCase();
     return Object.values(TRAITS)
@@ -29,7 +32,7 @@ export default function TraitsPage() {
     <main className="wrap">
       <div className="detail">
         <div className="crumbs">
-          <Link to="/">Browse</Link> › Traits
+          <Link to="/">Home</Link> › Traits
         </div>
         <div className="detail-head">
           <h2>Traits</h2>
@@ -44,8 +47,14 @@ export default function TraitsPage() {
             id="tq"
             type="search"
             placeholder="Search traits…"
-            value={q}
-            onChange={e => setQ(e.target.value)}
+            value={search.value}
+            onChange={e => search.onChange(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Escape') {
+                e.currentTarget.blur();
+                search.clear();
+              }
+            }}
             autoComplete="off"
           />
         </div>

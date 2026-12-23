@@ -1,5 +1,6 @@
 import { BASE_GROUPS, CLASSES, GROUPS } from '../lib/data';
 import { clampClvl, type CatParam, type ListFilters, type ListType, type SortMode } from '../lib/filters';
+import { useDebouncedInput } from '../lib/useDebouncedInput';
 
 interface Props {
   filters: ListFilters;
@@ -13,6 +14,8 @@ const TYPES: { id: ListType; label: string }[] = [
 ];
 
 export default function FilterBar({ filters, onChange }: Props) {
+  const search = useDebouncedInput(filters.q, q => onChange({ q }));
+
   function changeType(type: ListType) {
     let cat = filters.cat;
     if ((type === 'synergy' && cat !== 'all' && cat !== 'SYNERGY') || (type === 'perk' && cat === 'SYNERGY')) cat = 'all';
@@ -34,8 +37,14 @@ export default function FilterBar({ filters, onChange }: Props) {
             placeholder="Search name, effect, id…  ( press / )"
             autoComplete="off"
             spellCheck={false}
-            value={filters.q}
-            onChange={e => onChange({ q: e.target.value })}
+            value={search.value}
+            onChange={e => search.onChange(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Escape') {
+                e.currentTarget.blur();
+                search.clear();
+              }
+            }}
           />
         </div>
 

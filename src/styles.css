@@ -1,5 +1,5 @@
 :root{
-  --topbar-h:60px;
+  --topbar-h:60px; --items-table-max-w:1800px;
   --bg:#0c0a08; --bg2:#110e0b; --panel:#181410; --panel2:#201a14; --panel3:#271f17;
   --line:#33291d; --line2:#4d3b25; --text:#eae0ca; --muted:#a79a82; --dim:#776c5b;
   --gold:#dcae52; --gold2:#f4d083; --red:#c24b32; --green:#82b25c; --blue:#6f9fd8; --purple:#b085e0; --orange:#d98a3d;
@@ -73,13 +73,20 @@ code,.pid{font-family:var(--mono); font-size:12px; color:var(--muted); backgroun
 .hint{font-size:12.5px; color:var(--dim)}
 .hint kbd{font:600 11px var(--mono); border:1px solid var(--line2); border-bottom-width:2px; border-radius:4px; padding:0 5px; color:var(--muted); background:var(--panel)}
 
-/* ---------- matrix table (browse) ---------- */
+/* ---------- matrix table (perks & synergies) ---------- */
+.matrix-wrap,.matrix-shell{
+  --name-w:226px; --desc-w:270px; --rk-w:34px; --more-w:52px; --cls-w:28px;
+}
 .matrix-wrap{
-  --name-w:226px; --desc-w:270px; --rk-w:44px; --more-w:52px; --cls-w:28px;
   width:max-content; min-width:100%; margin-bottom:24px;
   border:1px solid var(--line); border-radius:10px; background:var(--panel);
   scrollbar-color:#4d3b25 #14110d;
 }
+/* centred layout: sticky separate header + horizontally scrolling body inside the table area */
+.matrix-shell{width:100%; margin-bottom:24px; border:1px solid var(--line); border-radius:10px; background:var(--panel)}
+.matrix-head{position:sticky; top:var(--topbar-h); z-index:15; overflow-x:hidden; border-radius:10px 10px 0 0; background:#1d1712; box-shadow:0 6px 10px -8px rgba(0,0,0,.7); scrollbar-width:none}
+.matrix-head table.matrix thead th{top:auto}
+.matrix-shell .matrix-wrap.matrix-scroll{width:100%; min-width:0; margin-bottom:0; border:0; border-radius:0 0 9px 9px; overflow-x:auto; scrollbar-color:#4d3b25 #14110d}
 table.matrix{border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; font-size:13px}
 table.matrix th,table.matrix td{padding:0}
 table.matrix thead th{
@@ -96,10 +103,9 @@ table.matrix thead th.col-name{
   background:linear-gradient(180deg,#241c14,#1d1712);
 }
 table.matrix thead th.col-desc{
-  left:var(--name-w); z-index:4; padding:0 12px; min-width:var(--desc-w); width:var(--desc-w); max-width:var(--desc-w);
+  padding:0 12px; min-width:var(--desc-w); width:var(--desc-w); max-width:var(--desc-w);
   border-right:1px solid var(--line2); color:var(--gold); font-size:11px; letter-spacing:.7px;
   background:linear-gradient(180deg,#241c14,#1d1712);
-  box-shadow:6px 0 8px -6px rgba(0,0,0,.65);
 }
 table.matrix thead th.grp{border-left:1px solid var(--line2); color:#d9c08a; letter-spacing:.8px}
 table.matrix thead th.grp.hl{color:var(--gold2); background:linear-gradient(180deg,#33271a,#2a2014)}
@@ -118,10 +124,9 @@ table.matrix td.col-name{
   padding:6px 10px 6px 12px; border-right:1px solid var(--line2);
 }
 table.matrix td.col-desc{
-  position:sticky; left:var(--name-w); z-index:1; background:var(--panel);
+  background:var(--panel);
   width:var(--desc-w); min-width:var(--desc-w); max-width:var(--desc-w);
   padding:6px 12px; border-right:1px solid var(--line2); font-size:12px; line-height:1.4; color:#c3b79e;
-  box-shadow:6px 0 8px -6px rgba(0,0,0,.65);
 }
 table.matrix tbody tr.mrow:hover td.col-name,table.matrix tbody tr.mrow:hover td.col-desc{background:#1d1813}
 table.matrix .nm-line{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
@@ -135,7 +140,7 @@ table.matrix .nm-pills .pill{font-size:10px; padding:0 5px; border-radius:4px}
 /* rank columns */
 table.matrix td.rk{
   width:var(--rk-w); min-width:var(--rk-w); max-width:var(--rk-w); text-align:center; vertical-align:middle;
-  border-left:1px solid rgba(51,41,29,.55); padding:4px 2px;
+  border-left:1px solid rgba(51,41,29,.55); padding:4px 1px;
   font:600 11.5px/1.3 var(--mono); color:#dcd0b5;
 }
 table.matrix td.rk .v{display:block}
@@ -320,12 +325,21 @@ main.wrap{flex:1; width:100%}
 .sp-filters .traits-search{margin:0; flex:1 1 260px; max-width:380px}
 .sp-filters select{height:37px; padding:0 10px; border-radius:9px; border:1px solid var(--line2); background:var(--bg2); color:var(--text); font:500 13.5px var(--sans); outline:none}
 .sp-filters select:focus{border-color:var(--gold)}
-/* no inner scroller: the page scrolls (like the Browse matrix) so the header can stick below the top bar */
+/* no inner scroller: the page scrolls (like the Perks & Synergies matrix) so the header can stick below the top bar */
 .table-wrap.spells-wrap{overflow:visible; width:max-content; min-width:100%}
+/* centred layout: sticky separate header + horizontally scrolling body inside the spell table area */
+.spells-shell{width:100%; border:1px solid var(--line); border-radius:10px; background:var(--panel)}
+.spells-head{position:sticky; top:var(--topbar-h); z-index:15; overflow-x:hidden; border-radius:10px 10px 0 0; background:var(--panel2); box-shadow:0 6px 10px -8px rgba(0,0,0,.7); scrollbar-width:none}
+.spells-head table.spells{width:max-content; min-width:100%; table-layout:auto}
+.spells-head table.spells.synced{table-layout:fixed}
+.spells-head table.spells th{top:auto}
+.spells-shell .table-wrap.spells-wrap.spells-scroll{overflow-x:auto; width:100%; min-width:0; border:0; border-radius:0 0 9px 9px; scrollbar-color:#4d3b25 #14110d}
+.spells-shell .spells-wrap table.spells{min-width:100%}
 table.spells{border-collapse:separate; border-spacing:0}
 table.spells th{top:var(--topbar-h); z-index:5}
-table.spells thead th:first-child{border-top-left-radius:9px}
+table.spells thead th:first-child{left:0; z-index:6; border-top-left-radius:9px; border-right:1px solid var(--line2); box-shadow:6px 0 8px -6px rgba(0,0,0,.65)}
 table.spells thead th:last-child{border-top-right-radius:9px}
+table.spells td.sp-name{position:sticky; left:0; z-index:2; background:var(--panel); min-width:150px; max-width:190px; border-right:1px solid rgba(51,41,29,.6); box-shadow:6px 0 8px -6px rgba(0,0,0,.65)}
 table.spells td{color:var(--muted)}
 table.spells td.sp-name{min-width:150px; max-width:190px}
 .sp-title{display:block; font:700 15px/1.25 var(--serif); color:#f0dcae}
@@ -465,9 +479,34 @@ math.fm mtext.fm-k{font-family:var(--sans); font-size:10.5px; font-weight:700; l
 .item-filters .field select{max-width:210px}
 
 .table-wrap.items-wrap{overflow:visible; width:max-content; min-width:100%}
+/* cap the item table in full-width layout too — avoid stretching 8 columns across ultrawide screens */
+body.full-width .table-wrap.items-wrap{min-width:min(100%, var(--items-table-max-w)); max-width:var(--items-table-max-w); margin-left:auto; margin-right:auto}
+/* centred layout: sticky separate header + horizontally scrolling body inside the item table area */
+.items-shell{width:100%; border:1px solid var(--line); border-radius:10px; background:var(--panel)}
+/* auto wide: when the viewport can fit the whole table, let it break out of the 1240px column */
+.matrix-shell.auto-wide,.items-shell.auto-wide,.spells-shell.auto-wide{
+  width:var(--table-full-w); margin-left:calc(50% - var(--table-full-w) / 2);
+}
+.items-head{position:sticky; top:var(--topbar-h); z-index:15; overflow-x:hidden; border-radius:10px 10px 0 0; background:var(--panel2); box-shadow:0 6px 10px -8px rgba(0,0,0,.7); scrollbar-width:none}
+.items-head table.items{width:max-content; min-width:0; table-layout:auto}
+.items-head table.items.synced{table-layout:fixed}
+.items-shell .table-wrap.items-wrap.items-scroll{overflow-x:auto; width:100%; min-width:0; border:0; border-radius:0 0 9px 9px; scrollbar-color:#4d3b25 #14110d}
+.items-shell .items-wrap table.items{min-width:100%}
+.items-pager{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0}
+.items-pager .pg-btn{padding:4px 10px; border:1px solid var(--line2); border-radius:8px; background:var(--panel); color:var(--muted); font:600 12.5px var(--sans); cursor:pointer}
+.items-pager .pg-btn:hover:not(:disabled){color:var(--text); border-color:#7a5e2f}
+.items-pager .pg-btn:disabled{opacity:.38; cursor:default}
+.items-pager .pg-nums{display:flex; flex-wrap:wrap; gap:4px}
+.items-pager .pg-num{min-width:30px; padding:4px 6px; font-family:var(--mono); text-align:center}
+.items-pager .pg-num.on{color:var(--gold2); border-color:#5d4520; background:rgba(220,174,82,.12)}
+.items-pager .pg-gap{padding:4px 2px; color:var(--dim); font:600 12.5px var(--mono)}
+.items-pager .pg-pos{margin-left:4px; color:var(--dim); font:11.5px var(--mono)}
 table.items{border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; font-size:13px}
 table.items th{position:sticky; top:var(--topbar-h); z-index:5; background:var(--panel2); color:var(--muted); text-align:left; font:700 10.5px/1.2 var(--sans); letter-spacing:.6px; text-transform:uppercase; padding:9px 9px; border-bottom:1px solid var(--line2); white-space:nowrap}
-table.items thead th:first-child{border-top-left-radius:9px}
+table.items thead th:first-child{left:0; z-index:6; border-top-left-radius:9px; border-right:1px solid var(--line2); box-shadow:6px 0 8px -6px rgba(0,0,0,.65)}
+.items-head table.items th{top:auto}
+table.items td.it-name{position:sticky; left:0; z-index:2; background:var(--panel); border-right:1px solid rgba(51,41,29,.6); box-shadow:6px 0 8px -6px rgba(0,0,0,.65)}
+table.items tbody tr:hover td.it-name{background:#1d1813}
 table.items thead th:last-child{border-top-right-radius:9px}
 table.items td{padding:6px 8px; border-bottom:1px solid rgba(51,41,29,.6); vertical-align:top; color:var(--muted)}
 table.items tbody tr{cursor:pointer}
@@ -625,6 +664,5 @@ table.rule-tbl td .dim{color:var(--dim)}
 }
 @media (max-width:760px){
   /* keep the top bar on one line on phones — Drop Rules stays reachable from the Items page and the footer */
-  .nav a[href="#/drop-rules"]{display:none}
   .item-facts{grid-template-columns:1fr; gap:10px 0}
 }

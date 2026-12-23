@@ -7,7 +7,7 @@ import { haystack } from '../lib/format';
 import FilterBar from './FilterBar';
 import PerkTable from './PerkTable';
 
-export default function BrowsePage() {
+export default function PerksSynergiesPage() {
   const [sp, setSp] = useSearchParams();
   const filters = useMemo(() => readListFilters(sp), [sp]);
   const update = useCallback(
