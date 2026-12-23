@@ -191,6 +191,40 @@ export function buildItemsQuery(f: ItemFilters): URLSearchParams {
   return sp;
 }
 
+function compareItems(a: ItemRow, b: ItemRow, sort: ItemSort): number {
+  if (sort === 'name') return a.n.localeCompare(b.n) || a.id - b.id;
+  if (sort === 'id') return a.id - b.id;
+  if (sort === 'dmg') return b.dmg[3] - a.dmg[3] || b.dmg[2] - a.dmg[2] || a.id - b.id;
+  return (a.ch === 0 ? 1 : 0) - (b.ch === 0 ? 1 : 0) || a.il - b.il || a.id - b.id;
+}
+
+/**
+ * Lower is a closer name match. Search also looks at the code ("Mace / hammer") and the slot
+ * ("one-handed battle"), so "battle hammer" matches every one-handed mace. The item named that still
+ * leads; the chosen sort breaks ties.
+ */
+function nameMatchRank(item: ItemRow, q: string, tokens: string[]): number {
+  const n = item.n.toLowerCase();
+  const n2 = (item.n2 ?? '').toLowerCase();
+  if (n === q) return 0;
+  if (n2 && n2 === q) return 1;
+  if (n.startsWith(q)) return 2;
+  if (n2 && n2.startsWith(q)) return 3;
+  if (n.includes(q)) return 4;
+  if (n2.includes(q)) return 5;
+  if (tokens.every(t => n.includes(t))) return 6;
+  if (n2 && tokens.every(t => n2.includes(t))) return 7;
+  let inName = 0;
+  let inN2 = 0;
+  for (const t of tokens) {
+    if (n.includes(t)) inName++;
+    else if (n2.includes(t)) inN2++;
+  }
+  if (inName) return 20 - inName;
+  if (inN2) return 30 - inN2;
+  return 100;
+}
+
 /**
  * Rows of the item browser for a filter state, in display order. Shared by the Items page and the detail page's
  * prev / next navigation so both see the same filtered, sorted list.
@@ -203,7 +237,8 @@ export function filteredItems(f: ItemFilters): ItemRow[] {
     if (o) typeIds.add(o.id);
   }
   const effType = typeIds.has(f.type) ? f.type : '';
-  const tokens = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const q = f.q.trim().toLowerCase().replace(/\s+/g, ' ');
+  const tokens = q ? q.split(' ') : [];
   const out: ItemRow[] = [];
   for (const item of clsRows) {
     if (!matchesTypeOption(item, effType)) continue;
@@ -223,10 +258,13 @@ export function filteredItems(f: ItemFilters): ItemRow[] {
     }
     out.push(item);
   }
-  if (f.sort === 'name') out.sort((a, b) => a.n.localeCompare(b.n) || a.id - b.id);
-  else if (f.sort === 'id') out.sort((a, b) => a.id - b.id);
-  else if (f.sort === 'dmg') out.sort((a, b) => b.dmg[3] - a.dmg[3] || b.dmg[2] - a.dmg[2] || a.id - b.id);
-  else out.sort((a, b) => (a.ch === 0 ? 1 : 0) - (b.ch === 0 ? 1 : 0) || a.il - b.il || a.id - b.id);
+  if (tokens.length) {
+    const rank = new Map<ItemRow, number>();
+    for (const item of out) rank.set(item, nameMatchRank(item, q, tokens));
+    out.sort((a, b) => rank.get(a)! - rank.get(b)! || compareItems(a, b, f.sort));
+  } else {
+    out.sort((a, b) => compareItems(a, b, f.sort));
+  }
   return out;
 }
 
