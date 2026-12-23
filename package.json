@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "data": "node scripts/build-data.mjs"
+    "data": "node scripts/build-data.mjs",
+    "items": "node scripts/build-items.mjs",
+    "check-items": "node scripts/check-drops.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

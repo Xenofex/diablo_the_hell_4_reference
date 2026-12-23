@@ -9,6 +9,9 @@ import TraitsPage from './components/TraitsPage';
 import GameChangersPage from './components/GameChangersPage';
 import SpellsPage from './components/SpellsPage';
 import ClassesPage from './components/ClassesPage';
+import ItemsPage from './components/ItemsPage';
+import ItemDetailPage from './components/ItemDetailPage';
+import DropRulesPage from './components/DropRulesPage';
 import NotFoundPage from './components/NotFoundPage';
 
 export default function App() {
@@ -49,6 +52,9 @@ export default function App() {
         <Route path="/game-changers" element={<GameChangersPage />} />
         <Route path="/spells" element={<SpellsPage />} />
         <Route path="/classes" element={<ClassesPage />} />
+        <Route path="/items" element={<ItemsPage />} />
+        <Route path="/item/:id" element={<ItemDetailPage />} />
+        <Route path="/drop-rules" element={<DropRulesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <footer className="wrap foot">
@@ -70,6 +76,11 @@ export default function App() {
         <br />
         <b>Classes:</b> stats &amp; gear from <code>FullPlayerClasses[]</code>, base damage from <code>CalcCharParams()</code>, base
         life/mana from <code>LimitPlayerParams()</code>, descriptions from <code>thehell4.rc</code>.
+        <br />
+        <b>Items:</b> base items, affixes, uniques &amp; monsters from <code>BaseItems.cpp</code>, <code>Affixes.cpp</code>,{' '}
+        <code>UniqueItems.cpp</code>, <code>BaseMonster.cpp</code>, <code>Item.cpp</code>, <code>thehell2.cpp</code>,{' '}
+        <code>PlayerTrade.cpp</code>, <code>Crafting.cpp</code> and <code>Monster.cpp</code> via <code>scripts/build-items.mjs</code>; drop/shop
+        rules evaluated in <code>src/lib/drops.ts</code> — read the <a href="#/drop-rules">Drop Rules</a> for how they work.
         <br />
         Live game is v0.87x; numbers may have shifted since v{VERSION}. “Your clvl” highlighting only checks character level (and
         class if a single class is selected) — verify prerequisites, stats and trait rules in the detail view. Press <kbd>Esc</kbd>{' '}

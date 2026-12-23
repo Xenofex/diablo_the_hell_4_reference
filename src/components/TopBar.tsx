@@ -10,7 +10,9 @@ export default function TopBar() {
   const onClasses = pathname.startsWith('/classes');
   const onTraits = pathname.startsWith('/traits');
   const onGcs = pathname.startsWith('/game-changers');
-  const onBrowse = !onSpells && !onClasses && !onTraits && !onGcs;
+  const onItems = pathname.startsWith('/items') || pathname.startsWith('/item/');
+  const onRules = pathname.startsWith('/drop-rules');
+  const onBrowse = !onSpells && !onClasses && !onTraits && !onGcs && !onItems && !onRules;
 
   // Layout width preference: full viewport width (default) or centred 1240px
   const [fullWidth, setFullWidth] = useState<boolean>(() => {
@@ -46,6 +48,12 @@ export default function TopBar() {
             </Link>
             <Link to="/spells" className={onSpells ? 'on' : ''}>
               Spells
+            </Link>
+            <Link to="/items" className={onItems ? 'on' : ''}>
+              Items
+            </Link>
+            <Link to="/drop-rules" className={onRules ? 'on' : ''}>
+              Drop Rules
             </Link>
             <Link to="/classes" className={onClasses ? 'on' : ''}>
               Classes
