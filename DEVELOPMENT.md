@@ -156,10 +156,11 @@ In the stream's **Enhanced measurement** settings, turn off **Page changes based
     - **A · Base stat gate** — one merged table: a shared `clvl` column (20 / 40 / 60 / 80 / 100) with three grouped headers
       (Monster drops & ordinary chests, Boss drops & quest chests, Griswold & Wirt) showing the minimum Base stat needed for
       the base’s max requirement; the heading has an HTML tooltip explaining the calculation.
-    - **B · Sources** — one table indexed by Difficulty with grouped headers **Monster drop · Boss drop · Chests** (mlvl,
-      dlvl, magic qlvl, affix window; chest quality range, min dlvl, quality there), plus the Griswold basic card (min clvl),
-      Griswold premium card (clvl range, slot table at clvl 20–100, eligible affixes), Wirt card (min clvl, `q` table,
-      eligible affixes), and the “Not available from” list.
+    - **B · Sources** — **Drop and Chests**: one table indexed by Difficulty with grouped headers **Monster drop · Boss
+      drop · Chests** (mlvl, dlvl, magic qlvl, affix window; chest quality range, min dlvl, quality there). **Vendors**:
+      Griswold basic is its own headed block with a single line (white stock from the min clvl); Griswold premium and
+      Wirt share one titled clvl table (20–100) with a spanned title over each vendor’s columns, then the eligible-affix
+      lists, and the “Not available from” list.
     - **C · Unique** — every `UniqueItems.cpp` row of the base’s `uniqLine` (name, qualityLevel, set, gold, needed mob /
       boss mlvl on Horror, first dlvl).
 - **Drop Rules** (`#/items/drop-rules`, a subpage of Items; `#/drop-rules` redirects there) — the plain-language explainer behind the item pages: the three ways gear appears; the base

@@ -41,6 +41,7 @@ import {
   eligibleAffixes,
   gateNeed,
   griswoldBasicMinClvl,
+  griswoldCap,
   griswoldClvlRange,
   griswoldItemSlots,
   griswoldStock,
@@ -252,17 +253,145 @@ function StatGate({ item }: { item: ItemRow }) {
   );
 }
 
+const SHOP_PREMIUM_COLS = 4;
+const SHOP_WIRT_COLS = 3;
+
+/** Griswold premium and Wirt share one clvl column, with a spanned title over each vendor's columns. */
+function ShopTables({
+  item,
+  showPremium,
+  showWirt,
+  gris,
+  wirtMin,
+  windows,
+}: {
+  item: ItemRow;
+  showPremium: boolean;
+  showWirt: boolean;
+  gris: { min: number | null; max: number | null };
+  wirtMin: number | null;
+  windows: Partial<Record<SourceKey, { minQ: number; maxQ: number }>>;
+}) {
+  if (!showPremium && !showWirt) return null;
+  const title = showPremium && showWirt ? 'Griswold premium & Wirt' : showPremium ? 'Griswold premium' : 'Wirt';
+  return (
+    <>
+      <div className="vendor-block">
+        <div className="vendor-head">{title}</div>
+        <div className="rule-tbl-wrap shop-wrap">
+          <table className="rule-tbl shop-tbl">
+            <thead>
+              <tr>
+                <th rowSpan={2} className="num shop-clvl">
+                  clvl
+                </th>
+                {showPremium && (
+                  <th colSpan={SHOP_PREMIUM_COLS} className="shop-group shop-sep">
+                    Griswold premium
+                    {gris.min != null && gris.max != null && (
+                      <span className="shop-range">
+                        clvl {gris.min}–{gris.max}
+                      </span>
+                    )}
+                  </th>
+                )}
+                {showWirt && (
+                  <th colSpan={SHOP_WIRT_COLS} className="shop-group shop-sep">
+                    Wirt
+                    {wirtMin != null && <span className="shop-range">min clvl {wirtMin}</span>}
+                  </th>
+                )}
+              </tr>
+              <tr>
+                {showPremium && (
+                  <>
+                    <th className="num shop-sep">cap</th>
+                    <th className="num">slot qlvl</th>
+                    <th className="num">admits this base (q)</th>
+                    <th className="num">affix window</th>
+                  </>
+                )}
+                {showWirt && (
+                  <>
+                    <th className="num shop-sep">q</th>
+                    <th className="num">admits this base</th>
+                    <th className="num">affix window (no extras)</th>
+                  </>
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {GATE_CLVLS.map(clvl => {
+                const slots = showPremium ? griswoldStock({ ...DEFAULT_STATE, clvl }, ITEM_CONSTS) : [];
+                const cap = showPremium ? griswoldCap({ ...DEFAULT_STATE, clvl }) : 0;
+                const admitted = showPremium ? griswoldItemSlots(item.il, clvl, ITEM_CONSTS) : [];
+                const qLo = admitted.length ? admitted[0] : 0;
+                const qHi = admitted.length ? admitted[admitted.length - 1] : 0;
+                const q = wirtQAtClvl(clvl);
+                const wirtOk = item.il <= q;
+                return (
+                  <tr key={clvl}>
+                    <td className="num">{clvl}</td>
+                    {showPremium && (
+                      <>
+                        <td className="num shop-sep">{cap}</td>
+                        <td className="num">
+                          {Math.min(...slots) === Math.max(...slots) ? Math.min(...slots) : `${Math.min(...slots)}–${Math.max(...slots)}`}
+                        </td>
+                        <td className="num shop-admits">{admitted.length ? admitted.join(', ') : '—'}</td>
+                        <td className="num">{admitted.length ? `${Math.floor(qLo / 2)}–${qHi} (+extras)` : '—'}</td>
+                      </>
+                    )}
+                    {showWirt && (
+                      <>
+                        <td className="num shop-sep">{q}</td>
+                        <td className="num">{wirtOk ? 'yes' : 'no'}</td>
+                        <td className="num">{wirtOk ? `${Math.floor((2 * q) / 3)}–${q} (+extras)` : '—'}</td>
+                      </>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {showPremium && windows.griswoldPremium && (
+          <AffixDetails
+            item={item}
+            minQ={windows.griswoldPremium.minQ}
+            maxQ={windows.griswoldPremium.maxQ}
+            good
+            label="Griswold premium"
+          />
+        )}
+        {showWirt && windows.wirt && (
+          <AffixDetails
+            item={item}
+            minQ={windows.wirt.minQ}
+            maxQ={windows.wirt.maxQ}
+            good
+            label="Wirt"
+            spellCastStaff={item.code === 10 && (item.spec & 2) !== 0}
+          />
+        )}
+      </div>
+    </>
+  );
+}
+
 function AffixDetails({
   item,
   minQ,
   maxQ,
   good,
+  label,
   spellCastStaff = false,
 }: {
   item: ItemRow;
   minQ: number;
   maxQ: number;
   good: boolean;
+  label?: string;
   spellCastStaff?: boolean;
 }) {
   const lo = Math.max(1, minQ);
@@ -276,12 +405,17 @@ function AffixDetails({
   const suf = aff.suffixes.slice().sort(sortFn);
   if (itemAffixNone(item)) return null;
   if (!pre.length && !suf.length) {
-    return <div className="affix-none">No eligible affixes {spellCastStaff ? `(≤ ${hi})` : `in window ${lo}–${hi}`}.</div>;
+    return (
+      <div className="affix-none">
+        {label ? `${label}: ` : ''}No eligible affixes {spellCastStaff ? `(≤ ${hi})` : `in window ${lo}–${hi}`}.
+      </div>
+    );
   }
   return (
     <details className="affix-details">
       <summary>
-        Eligible affixes ({spellCastStaff ? `≤ ${hi}` : `${lo}–${hi}`}): {pre.length} prefixes, {suf.length} suffixes
+        {label ? `${label} eligible affixes` : 'Eligible affixes'} ({spellCastStaff ? `≤ ${hi}` : `${lo}–${hi}`}): {pre.length} prefixes,{' '}
+        {suf.length} suffixes
       </summary>
       {pre.length > 0 && (
         <div className="affix-block">
@@ -513,10 +647,6 @@ export default function ItemDetailPage() {
   const bit = (k: SourceKey) => (d.mask & (1 << SOURCE_KEYS.indexOf(k))) !== 0;
   const excludedLabels = SOURCE_KEYS.filter(k => !bit(k)).map(k => SOURCE_LABEL[k]);
 
-  const grisCapAt = (clvl: number) => 10 + Math.floor((6 * clvl) / 10);
-  const grisSlotsAt = (clvl: number) => griswoldStock({ ...DEFAULT_STATE, clvl }, ITEM_CONSTS);
-  const shopRowsClvl = [20, 40, 60, 80, 100];
-
   return (
     <main className="wrap">
       <div className="detail">
@@ -736,120 +866,41 @@ export default function ItemDetailPage() {
         <div className="sub-title">B · Sources</div>
 
         {(bit('monster') || bit('boss') || bit('chest') || bit('goodChest')) && (
-          <DropTables
-            item={item}
-            rows={d.maxReqByD}
-            range={d.range}
-            lookup={lookupCache}
-            showMonster={bit('monster')}
-            showBoss={bit('boss')}
-            showChest={bit('chest') || bit('goodChest')}
-          />
+          <>
+            <div className="src-head">Drop and Chests</div>
+            <DropTables
+              item={item}
+              rows={d.maxReqByD}
+              range={d.range}
+              lookup={lookupCache}
+              showMonster={bit('monster')}
+              showBoss={bit('boss')}
+              showChest={bit('chest') || bit('goodChest')}
+            />
+          </>
         )}
 
-        <div className="src-grid">
-          {bit('griswoldBasic') && (
-            <article className="src-card">
-              <div className="src-card-head">
-                <h3>Griswold basic</h3>
-                {d.basicMin != null && (
-                  <span className="chip cat-OTHER">{d.basicMin === 1 ? 'any clvl' : `min clvl ${d.basicMin}`}</span>
-                )}
+        {(bit('griswoldBasic') || bit('griswoldPremium') || bit('wirt')) && (
+          <>
+            <div className="src-head">Vendors</div>
+            {bit('griswoldBasic') && d.basicMin != null && (
+              <div className="vendor-block">
+                <div className="vendor-head">Griswold basic</div>
+                <p className="shop-basic">
+                  {d.basicMin === 1 ? 'White stock at any clvl.' : `White stock from clvl ${d.basicMin}.`}
+                </p>
               </div>
-            </article>
-          )}
-
-          {bit('griswoldPremium') && (
-            <article className="src-card">
-              <div className="src-card-head">
-                <h3>Griswold premium</h3>
-                <span className="chip cat-OTHER">
-                  clvl {d.gris.min}–{d.gris.max}
-                </span>
-              </div>
-              <div className="rule-tbl-wrap">
-                <table className="rule-tbl">
-                  <thead>
-                    <tr>
-                      <th className="num">clvl</th>
-                      <th className="num">cap</th>
-                      <th className="num">slot qlvl</th>
-                      <th className="num">admits this base (q)</th>
-                      <th className="num">affix window</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {shopRowsClvl.map(clvl => {
-                      const slots = grisSlotsAt(clvl);
-                      const cap = grisCapAt(clvl);
-                      const admitted = griswoldItemSlots(item.il, clvl, ITEM_CONSTS);
-                      const qLo = admitted.length ? admitted[0] : 0;
-                      const qHi = admitted.length ? admitted[admitted.length - 1] : 0;
-                      return (
-                        <tr key={clvl}>
-                          <td className="num">{clvl}</td>
-                          <td className="num">{cap}</td>
-                          <td className="num">
-                            {Math.min(...slots) === Math.max(...slots) ? Math.min(...slots) : `${Math.min(...slots)}–${Math.max(...slots)}`}
-                          </td>
-                          <td className="num">{admitted.length ? admitted.join(', ') : '—'}</td>
-                          <td className="num">{admitted.length ? `${Math.floor(qLo / 2)}–${qHi} (+extras)` : '—'}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              {d.windows.griswoldPremium && (
-                <AffixDetails item={item} minQ={d.windows.griswoldPremium.minQ} maxQ={d.windows.griswoldPremium.maxQ} good />
-              )}
-            </article>
-          )}
-
-          {bit('wirt') && (
-            <article className="src-card">
-              <div className="src-card-head">
-                <h3>Wirt</h3>
-                {d.wirtMin != null && <span className="chip cat-OTHER">min clvl {d.wirtMin}</span>}
-              </div>
-              <div className="rule-tbl-wrap">
-                <table className="rule-tbl">
-                  <thead>
-                    <tr>
-                      <th className="num">clvl</th>
-                      <th className="num">q</th>
-                      <th>admits this base</th>
-                      <th className="num">affix window (no extras)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {shopRowsClvl.map(clvl => {
-                      const q = wirtQAtClvl(clvl);
-                      const ok = item.il <= q;
-                      return (
-                        <tr key={clvl}>
-                          <td className="num">{clvl}</td>
-                          <td className="num">{q}</td>
-                          <td>{ok ? 'yes' : 'no'}</td>
-                          <td className="num">{ok ? `${Math.floor((2 * q) / 3)}–${q} (+extras)` : '—'}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              {d.windows.wirt && (
-                <AffixDetails
-                  item={item}
-                  minQ={d.windows.wirt.minQ}
-                  maxQ={d.windows.wirt.maxQ}
-                  good
-                  spellCastStaff={item.code === 10 && (item.spec & 2) !== 0}
-                />
-              )}
-            </article>
-          )}
-        </div>
+            )}
+            <ShopTables
+              item={item}
+              showPremium={bit('griswoldPremium')}
+              showWirt={bit('wirt')}
+              gris={d.gris}
+              wirtMin={d.wirtMin}
+              windows={d.windows}
+            />
+          </>
+        )}
 
         {excludedLabels.length > 0 && (
           <div className="src-excluded">
