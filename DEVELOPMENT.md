@@ -163,14 +163,11 @@ In the stream's **Enhanced measurement** settings, turn off **Page changes based
       lists, and the “Not available from” list.
     - **C · Unique** — every `UniqueItems.cpp` row of the base’s `uniqLine` (name, qualityLevel, set, gold, needed mob /
       boss mlvl on Horror, first dlvl).
-- **Drop Rules** (`#/items/drop-rules`, a subpage of Items; `#/drop-rules` redirects there) — the plain-language explainer behind the item pages: the three ways gear appears; the base
-  stat gates (`Base + floor(clvl/2) + 25`, boss `Base + floor(9·clvl/15) + 10`, shop `Base + floor(clvl/2) + 15`) and the
-  requirement cap (`20 + 110·Difficulty + 5·dlvl`) with cap tables; the dlvl monster spawn-pool table and
-  `ItemLevelByDungeonLevel` table; the five forms (white, socketed, magic, rare Coliseum-only, unique) and the socket
-  formula; quality levels, the magic re-roll (`QlvlForMagicItem`), unique odds, prefix/suffix
-  probabilities and the damage-% / to-hit affix tables generated from the data; shop formulas and the clvl cap table; looting
-  vs equipping; a “why can’t I get X?” troubleshooting list; the worked example (clvl 24 / Horror / dlvl 14 / STR 130 /
-  DEX 34) with live-computed numbers; and what is not modelled yet.
+- **Drop Rules** (`#/items/drop-rules`, a subpage of Items; `#/drop-rules` redirects there) — the player-facing explainer behind the item pages. The default view covers what a kill drops
+  (nothing, gold, or an item), which monsters count as bosses, the class / base-stat / depth gates, white-magic-unique
+  quality and Magic Find, chests, shops, finding vs wearing, and a short troubleshooting list. Exact formulas, cap tables,
+  monster pools, chest item levels, affix tables, shop quality, and the worked-example numbers sit in collapsed
+  `<details>` blocks.
 - **Layout**: the app fills the viewport width by default (no max-width cap, so the wide table uses the whole screen). The
   **Full width** toggle in the top bar switches to a centred 1240px column and back; the choice is saved in `localStorage`
   (`th4-width`: `full` | `fixed`, default `full`). In the centred layout, the wide tables (Perks & Synergies, Items, Spells)

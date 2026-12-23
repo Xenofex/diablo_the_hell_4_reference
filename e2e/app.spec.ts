@@ -98,8 +98,10 @@ test('item search opens Griswold\'s Fencer and its drop circumstances', async ({
   await page.getByRole('link', { name: 'Drop Rules →' }).click();
   await expect(page).toHaveURL(/#\/items\/drop-rules$/);
   await expect(page.getByRole('heading', { name: 'Drop Rules' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Three ways gear appears/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /What a kill drops/ })).toBeVisible();
   await expect(page.getByText('Broad Sword').first()).toBeVisible();
+  await expect(page.getByText('Exact stat gates, requirement cap, and cut from below')).toBeVisible();
+  await expect(page.locator('details.rule-more').first()).not.toHaveAttribute('open');
 });
 
 test('unknown route shows the not-found page', async ({ page }) => {

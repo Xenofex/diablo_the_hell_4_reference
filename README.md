@@ -64,7 +64,7 @@ Every base item: damage or armor, requirements, price, item level, allowed class
 
 Open an item for the base-stat gates at levels 20 through 100, chest and monster details by difficulty, Griswold and Wirt, and the unique versions of that base.
 
-**[Drop rules](https://xenofex.github.io/diablo_the_hell_4_reference/#/items/drop-rules)** explains those gates in plain language, with tables and a worked example. The Items page links to it as well.
+**[Drop rules](https://xenofex.github.io/diablo_the_hell_4_reference/#/items/drop-rules)** explains how a kill decides nothing, gold, or an item, which monsters count as bosses, how Magic Find changes quality, and why a base can fail to drop. The exact formulas and tables are collapsed. The Items page links to it as well.
 
 ## Sharing a view
 
