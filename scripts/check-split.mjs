@@ -1,7 +1,8 @@
 /**
  * check-split.mjs — fails the build if the two bundles drift apart.
  *
- *   dist/index.html  must be one file and still contain every catalogue.
+ *   dist/index.html  must be one file, still contain every catalogue, and not
+ *                    load Google Analytics.
  *   dist/web/        the shell (HTML + its static imports) must not contain
  *                    perk rows, spell text, or items. The home page chunk may
  *                    contain perks and synergies, and must not contain the
@@ -113,6 +114,7 @@ if (!fs.existsSync(offlinePath)) fail('dist/index.html is missing');
 const offline = fs.existsSync(offlinePath) ? fs.readFileSync(offlinePath, 'utf8') : '';
 if (offline) {
   if (/<script\b[^>]*\bsrc=/i.test(offline)) fail('offline index.html references an external script');
+  if (offline.includes('googletagmanager')) fail('offline index.html loads Google Analytics');
   if (/<link\b[^>]*rel=["']stylesheet["'][^>]*href=/i.test(offline)) fail('offline index.html references an external stylesheet');
   for (const marker of [perkMarker, itemMarker, spellMarker, traitMarker, classMarker, gcMarker]) {
     if (marker && !offline.includes(marker)) fail(`offline index.html is missing ${JSON.stringify(marker)}`);

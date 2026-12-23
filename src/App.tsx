@@ -2,6 +2,7 @@ import { Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { VERSION } from './lib/classes';
 import { useScrollRestoration } from './lib/useScrollRestoration';
+import { trackPageView } from './lib/analytics';
 import {
   ClassesPage,
   DetailPage,
@@ -16,6 +17,17 @@ import {
 } from './routes';
 import TopBar from './components/TopBar';
 import NotFoundPage from './components/NotFoundPage';
+
+/**
+ * One page view per route. Rendered inside <Suspense> on purpose: a page that is
+ * still loading suspends this too, so the view is sent in the commit where the
+ * page appears, after the page has set its title.
+ */
+function RouteTracker() {
+  const { pathname } = useLocation();
+  useEffect(() => trackPageView(pathname), [pathname]);
+  return null;
+}
 
 export default function App() {
   const location = useLocation();
@@ -63,6 +75,7 @@ export default function App() {
           <Route path="/drop-rules" element={<Navigate to="/items/drop-rules" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        <RouteTracker />
       </Suspense>
       <footer className="wrap foot">
         <b>Source:</b> compiled from The Hell 4 v{VERSION} source (<code>PerksData.cpp</code>, <code>SynergyData.cpp</code>,{' '}

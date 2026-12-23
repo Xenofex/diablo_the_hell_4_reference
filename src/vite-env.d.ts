@@ -1,5 +1,13 @@
 /// <reference types="vite/client" />
 
+interface ImportMetaEnv {
+  /**
+   * Google tag ID for the published site: a Google tag (GTM-…, GT-…) or GA4 measurement ID (G-…).
+   * Set in `.env.web`, so only the web build has it.
+   */
+  readonly VITE_GA_TAG_ID?: string;
+}
+
 // Slices of src/data/perks.json. The Vite plugin in vite/dataModules.ts serves them
 // so a page can load one catalogue without the others.
 declare module 'virtual:th4-meta' {

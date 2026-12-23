@@ -20,7 +20,7 @@ pnpm preview:web   # serve dist/web — the split site
 `pnpm build` writes two bundles from the same source:
 
 - `dist/index.html` — one self-contained file. `vite-plugin-singlefile` inlines every JS module and the CSS, and the app uses hash routing, so this file can be double-clicked (`file://`) or dropped anywhere. No server needed.
-- `dist/web/` — the same app as separate modules, for publishing. The first response is the shell (top bar, styles, class list). Opening a section then loads that section's catalogue: perks and synergies for the home page, and spells, traits, classes, game changers, or the item database only when that section is opened. GitHub Pages publishes this directory. Hash routing is unchanged, so the host does not need a SPA fallback. Link previews read the title and description in that `index.html`, because every hash route is the same document. The web build also includes `robots.txt`. There is no sitemap: that file needs the public origin.
+- `dist/web/` — the same app as separate modules, for publishing. The first response is the shell (top bar, styles, class list). Opening a section then loads that section's catalogue: perks and synergies for the home page, and spells, traits, classes, game changers, or the item database only when that section is opened. GitHub Pages publishes this directory. Hash routing is unchanged, so the host does not need a SPA fallback. Link previews read the title and description in that `index.html`, because every hash route is the same document. The web build also includes `robots.txt` and is the only one that loads Google Analytics. There is no sitemap: that file needs the public origin.
 
 `pnpm build:offline` and `pnpm build:web` build one of the two. The offline build empties `dist/` first, so run `pnpm build` when you want both.
 
@@ -31,6 +31,12 @@ Pushes to `main` run [`.github/workflows/pages.yml`](.github/workflows/pages.yml
 Site: https://xenofex.github.io/diablo_the_hell_4_guide/
 
 `base` in `vite.config.ts` is `'./'`, and routing is hash-based, so the project-pages subpath needs no rewrite and the host needs no SPA fallback. The install step passes `--registry https://registry.npmjs.org`. Local installs keep the npmmirror registry in `.npmrc`.
+
+### Google Analytics
+
+The published site reports to Google Analytics 4. `VITE_GA_TAG_ID` in [`.env.web`](.env.web) is the id from the snippet Google Analytics generates: the Google tag id (`GTM-…` or `GT-…`) or the web stream's measurement id (`G-…`). Google treats them as the same tag, so either works. Leave it empty to ship without analytics. Only `vite build --mode web` reads `.env.web`, so the offline file never loads the tag (`scripts/check-split.mjs` fails the build if it does) and `pnpm dev` sends nothing. [`src/lib/analytics.ts`](src/lib/analytics.ts) loads gtag.js at startup, and `RouteTracker` in `App.tsx` sends one `page_view` per hash route, without the filter query.
+
+In the stream's **Enhanced measurement** settings, turn off **Page changes based on browser history events**. Every filter change rewrites the hash query, so that option would log each of them as a page view, on top of the route changes.
 
 ## What's inside
 
