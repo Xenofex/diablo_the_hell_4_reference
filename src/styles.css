@@ -83,7 +83,7 @@ code,.pid{font-family:var(--mono); font-size:12px; color:var(--muted); backgroun
   scrollbar-color:#4d3b25 #14110d;
 }
 /* centred layout: sticky separate header + horizontally scrolling body inside the table area */
-.matrix-shell{width:100%; margin-bottom:24px; border:1px solid var(--line); border-radius:10px; background:var(--panel)}
+.matrix-shell{width:100%; margin-bottom:24px; border:1px solid transparent; border-radius:10px; background:var(--panel)}
 .matrix-head{position:sticky; top:var(--topbar-h); z-index:15; overflow-x:hidden; border-radius:10px 10px 0 0; background:#1d1712; box-shadow:0 6px 10px -8px rgba(0,0,0,.7); scrollbar-width:none}
 .matrix-head table.matrix thead th{top:auto}
 .matrix-shell .matrix-wrap.matrix-scroll{width:100%; min-width:0; margin-bottom:0; border:0; border-radius:0 0 9px 9px; overflow-x:auto; scrollbar-color:#4d3b25 #14110d}
@@ -171,6 +171,9 @@ table.matrix.has-sel thead th.col-cls:not(.hl) .rot{color:var(--dim); opacity:.7
 table.matrix tr.sep td{background:#15110d; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:5px 0}
 table.matrix tr.sep .sep-label{position:sticky; left:12px; display:inline-flex; align-items:baseline; gap:8px; font:700 10.5px/1.2 var(--sans); letter-spacing:1px; text-transform:uppercase; color:var(--gold); white-space:nowrap}
 table.matrix tr.sep .sep-label em{font-style:normal; color:var(--dim); font-weight:600; letter-spacing:.3px}
+/* Off-screen spacer rows for the windowed matrix. The div is the row's only height. */
+table.matrix tr.vpad td{padding:0; border:0; background:transparent; line-height:0; font-size:0; vertical-align:top}
+table.matrix tr.vpad td > div{display:block}
 table.matrix thead th.col-name{border-top-left-radius:9px}
 table.matrix thead tr.h1 th:last-child{border-top-right-radius:9px}
 table.matrix tbody tr.mrow:last-child td.col-name{border-bottom-left-radius:9px}
@@ -328,7 +331,7 @@ main.wrap{flex:1; width:100%}
 /* no inner scroller: the page scrolls (like the Perks & Synergies matrix) so the header can stick below the top bar */
 .table-wrap.spells-wrap{overflow:visible; width:max-content; min-width:100%}
 /* centred layout: sticky separate header + horizontally scrolling body inside the spell table area */
-.spells-shell{width:100%; border:1px solid var(--line); border-radius:10px; background:var(--panel)}
+.spells-shell{width:100%; border:1px solid transparent; border-radius:10px; background:var(--panel)}
 .spells-head{position:sticky; top:var(--topbar-h); z-index:15; overflow-x:hidden; border-radius:10px 10px 0 0; background:var(--panel2); box-shadow:0 6px 10px -8px rgba(0,0,0,.7); scrollbar-width:none}
 .spells-head table.spells{width:max-content; min-width:100%; table-layout:auto}
 .spells-head table.spells.synced{table-layout:fixed}
@@ -505,7 +508,16 @@ math.fm mtext.fm-k{font-family:var(--sans); font-size:10.5px; font-weight:700; l
 /* cap the item table in full-width layout too — avoid stretching 8 columns across ultrawide screens */
 body.full-width .table-wrap.items-wrap{min-width:min(100%, var(--items-table-max-w)); max-width:var(--items-table-max-w); margin-left:auto; margin-right:auto}
 /* centred layout: sticky separate header + horizontally scrolling body inside the item table area */
-.items-shell{width:100%; border:1px solid var(--line); border-radius:10px; background:var(--panel)}
+.items-shell{width:100%; border:1px solid transparent; border-radius:10px; background:var(--panel)}
+/* Centred-layout wide tables: draw the shell border above the sticky header/column. At
+   fractional display scales (125%, 150%, browser zoom) the sticky column snaps to a device
+   pixel and paints over the shell's inner border edge when scrolled horizontally, leaving a
+   thin hairline; an overlay keeps the border intact. The transparent border preserves layout. */
+.matrix-shell,.items-shell,.spells-shell{position:relative; z-index:0}
+.matrix-shell::after,.items-shell::after,.spells-shell::after{
+  content:""; position:absolute; inset:-1px; z-index:30; pointer-events:none;
+  border:1px solid var(--line); border-radius:10px;
+}
 /* auto wide: when the viewport can fit the whole table, let it break out of the 1240px column */
 .matrix-shell.auto-wide,.items-shell.auto-wide,.spells-shell.auto-wide{
   width:var(--table-full-w); margin-left:calc(50% - var(--table-full-w) / 2);
