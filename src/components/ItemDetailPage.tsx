@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { InfoTip } from './InfoTip';
 import type { AffixRow, DifficultyInfo, ItemRow, UniqueRow } from '../types';
 import { CLASSES, fmtMask } from '../lib/classes';
-import { clipMeta, setPageMeta } from '../lib/pageMeta';
+import { clipMeta, pageTitle, setPageMeta } from '../lib/pageMeta';
 import {
   AFFIXES,
   DIFFICULTIES,
@@ -432,8 +432,8 @@ export default function ItemDetailPage() {
   }, [location.key, navigate]);
 
   useEffect(() => {
-    if (!item) setPageMeta('Item not found — The Hell 4 Item Database', 'No matching item in The Hell 4 item database.');
-    else setPageMeta(`${item.n} — The Hell 4 Item Database`, clipMeta(`${item.n}: stats, requirements, and drop sources in The Hell 4.`));
+    if (!item) setPageMeta(pageTitle('Item not found'), 'No matching item in The Hell 4 Reference.');
+    else setPageMeta(pageTitle(item.n), clipMeta(`${item.n}: stats, requirements, and drop sources in The Hell 4.`));
   }, [item]);
 
   // Esc returns to the previous page (when not typing in a field)

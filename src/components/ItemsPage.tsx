@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { ItemRow } from '../types';
 import { BASE_GROUPS, CLASSES, GROUPS, fmtMask } from '../lib/classes';
-import { setPageMeta } from '../lib/pageMeta';
+import { pageTitle, setPageMeta } from '../lib/pageMeta';
 import {
   ITEM_ENUMS,
   ITEMS,
@@ -142,7 +142,7 @@ export default function ItemsPage() {
 
   useEffect(() => {
     setPageMeta(
-      'Items — The Hell 4 Item Database',
+      pageTitle('Items'),
       'Base items in The Hell 4: damage, defense, requirements, and who can equip them.',
     );
   }, []);

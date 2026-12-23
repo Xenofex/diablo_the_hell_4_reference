@@ -4,7 +4,7 @@ import type { Entry } from '../types';
 import { bestRank, classFilter, PERKS, SYNERGIES, TOTAL } from '../lib/data';
 import { buildContextQuery, readListFilters, writeListFilters, type ListFilters } from '../lib/filters';
 import { haystack } from '../lib/format';
-import { DEFAULT_DESCRIPTION, setPageMeta } from '../lib/pageMeta';
+import { DEFAULT_DESCRIPTION, pageTitle, setPageMeta } from '../lib/pageMeta';
 import FilterBar from './FilterBar';
 import PerkTable from './PerkTable';
 
@@ -17,7 +17,7 @@ export default function PerksSynergiesPage() {
   );
 
   useEffect(() => {
-    setPageMeta('The Hell 4 — Perk Database', DEFAULT_DESCRIPTION);
+    setPageMeta(pageTitle('Perks & Synergies'), DEFAULT_DESCRIPTION);
   }, []);
 
   // Keyboard: "/" focuses search, Escape clears it (when the search box is focused)

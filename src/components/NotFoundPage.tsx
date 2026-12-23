@@ -1,11 +1,11 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
-import { setPageMeta } from '../lib/pageMeta';
+import { pageTitle, setPageMeta } from '../lib/pageMeta';
 
 export default function NotFoundPage() {
   const location = useLocation();
   useEffect(() => {
-    setPageMeta('Not found — The Hell 4', 'No page at this address in The Hell 4 perk and item database.');
+    setPageMeta(pageTitle('Not found'), 'No page at this address in The Hell 4 Reference.');
   }, []);
   return (
     <main className="wrap">

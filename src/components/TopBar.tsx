@@ -45,8 +45,8 @@ export default function TopBar() {
         <Link className="brand" to="/">
           <span className="brand-mark">TH4</span>
           <span className="brand-text">
-            <strong>The Hell 4</strong>
-            <small>Perk, Synergy, Spell &amp; Class Database · v{VERSION} source</small>
+            <strong>The Hell 4 Reference</strong>
+            <small>v{VERSION} source</small>
           </span>
         </Link>
         <div className="top-right">

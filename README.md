@@ -1,8 +1,8 @@
-# The Hell 4 guide
+# The Hell 4 Reference
 
 A browser reference for **[Diablo: The Hell 4](https://www.patreon.com/thmod/about)**, the Diablo 1 mod. Compare classes, plan perks and synergies, read traits and game changers, check spell damage, and see which base items can drop.
 
-**[Open the guide](https://xenofex.github.io/diablo_the_hell_4_guide/)**
+**[Open the reference](https://xenofex.github.io/diablo_the_hell_4_reference/)**
 
 The mod's official pages:
 
@@ -11,7 +11,7 @@ The mod's official pages:
 
 The numbers come from the public game source, version **0.774**. The live game is on the 0.87x line, so a value here can differ from the current patch. The page footer names the source files.
 
-The source is read from **[roboserg/the-hell-4-src](https://github.com/roboserg/the-hell-4-src)**, an **unofficial** GitHub repository. It is not affiliated with the TH team, the mod's authors. Its `upstream` branch republishes each source release as the team released it, and that is the branch this guide is built from.
+The source is read from **[roboserg/the-hell-4-src](https://github.com/roboserg/the-hell-4-src)**, an **unofficial** GitHub repository. It is not affiliated with the TH team, the mod's authors. Its `upstream` branch republishes each source release as the team released it, and that is the branch this reference is built from.
 
 | | |
 |---|---|
@@ -59,7 +59,7 @@ Every base item: damage or armor, requirements, price, item level, allowed class
 
 Open an item for the base-stat gates at levels 20 through 100, chest and monster details by difficulty, Griswold and Wirt, and the unique versions of that base.
 
-**[Drop rules](https://xenofex.github.io/diablo_the_hell_4_guide/#/items/drop-rules)** explains those gates in plain language, with tables and a worked example. The Items page links to it as well.
+**[Drop rules](https://xenofex.github.io/diablo_the_hell_4_reference/#/items/drop-rules)** explains those gates in plain language, with tables and a worked example. The Items page links to it as well.
 
 ## Sharing a view
 

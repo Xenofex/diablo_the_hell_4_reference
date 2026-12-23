@@ -28,7 +28,7 @@ pnpm preview:web   # serve dist/web — the split site
 
 Pushes to `main` run [`.github/workflows/pages.yml`](.github/workflows/pages.yml). The workflow installs with pnpm, runs `pnpm build` (both bundles, plus `scripts/check-split.mjs`), and deploys `dist/web` with the GitHub Pages actions. The repository Pages source is **GitHub Actions**. There is no `gh-pages` branch.
 
-Site: https://xenofex.github.io/diablo_the_hell_4_guide/
+Site: https://xenofex.github.io/diablo_the_hell_4_reference/
 
 `base` in `vite.config.ts` is `'./'`, and routing is hash-based, so the project-pages subpath needs no rewrite and the host needs no SPA fallback. The install step passes `--registry https://registry.npmjs.org`. Local installs keep the npmmirror registry in `.npmrc`.
 
