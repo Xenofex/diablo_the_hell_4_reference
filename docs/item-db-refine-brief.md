@@ -8,7 +8,7 @@ file is the spec for them.
 
 1. `docs/item-db-brief.md` — the verified drop/shop rules, formulas, `file:line` anchors and §8 corrections (ground truth
    for any number you show).
-2. `README.md` — app conventions + the current item pages description.
+2. `DEVELOPMENT.md` — app conventions + the current item pages description.
 3. The current item code (read before editing):
    - `src/lib/drops.ts` (pure rule engine: formulas, pool, 7 source predicates, `evalItem`, affix helpers)
    - `src/lib/items.ts` (data access, char-state/filter URL params, display helpers)
@@ -284,7 +284,7 @@ Rows clvl **20, 40, 60, 80** (add 100 if you want). Example for an item with `Re
 - `src/components/ItemsPage.tsx`: drop the state panel, add the class filter and combined type filter (§1).
   `ItemStatePanel.tsx` — delete if nothing uses it; also remove unused state helpers/params from `items.ts`.
 - `src/components/DropRulesPage.tsx`: keep; add a short "forms" note if it helps (socketing/rares) — optional.
-- Update `README.md` (Items/Drop Rules sections + schema line for `uniques[]` and any new params).
+- Update `DEVELOPMENT.md` (Items/Drop Rules sections + schema line for `uniques[]` and any new params).
 - `pnpm build` must pass. Do not commit.
 - Keep the tone in the app English, player-facing, plain words (the user reads this as a player).
 

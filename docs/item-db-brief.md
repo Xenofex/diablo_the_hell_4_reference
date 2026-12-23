@@ -6,7 +6,7 @@ research.
 
 - TH4 source (v0.774, C++): `E:\source\the-hell-4-src-main\src` — line numbers below are anchors into that tree.
 - This app: `C:\Users\xenof\Documents\deepseek-chat\th4-perks-app` (React 19 + TS + Vite + React Router HashRouter; single-file
-  build; **pnpm**). Read `README.md` first for conventions (data pipeline, pages, URL-param filters, `pnpm build`).
+  build; **pnpm**). Read `DEVELOPMENT.md` first for conventions (data pipeline, pages, URL-param filters, `pnpm build`).
 - Research helpers copied into the repo: `scripts/research/parse_baseitems2.mjs` → `baseitems2.json`,
   `scripts/research/parse_monsters2.mjs` → `monsters.json` (2895 base-item rows, 422 monster rows — the real table has 424,
   the helper skipped `BM_260`/`BM_261`, see §8). They are a starting point,
