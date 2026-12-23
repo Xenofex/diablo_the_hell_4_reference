@@ -180,10 +180,12 @@ are absolute, stat requirements are base stats.
 
 ## Data pipeline
 
-`src/data/perks.json` is generated from the public TH4 source — **not** hand-edited:
+`src/data/perks.json` is generated from the public TH4 source — **not** hand-edited. The source is cloned from
+[roboserg/the-hell-4-src](https://github.com/roboserg/the-hell-4-src), an **unofficial** repository that is not affiliated with
+the TH team (the mod's homepage is the [TH team Patreon page](https://www.patreon.com/thmod/about)):
 
 ```bash
-# 1. get the source (branch `upstream` = pristine TH4; `main` is the Heaven fork)
+# 1. get the source (branch `upstream` = pristine TH4; `main` = `upstream` + that fork's build changes)
 git clone https://github.com/roboserg/the-hell-4-src
 git -C the-hell-4-src checkout upstream
 

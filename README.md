@@ -1,10 +1,17 @@
 # The Hell 4 guide
 
-A browser reference for **[Diablo: The Hell 4](https://github.com/roboserg/the-hell-4-src)**, the Diablo 1 mod. Compare classes, plan perks and synergies, read traits and game changers, check spell damage, and see which base items can drop.
+A browser reference for **[Diablo: The Hell 4](https://www.patreon.com/thmod/about)**, the Diablo 1 mod. Compare classes, plan perks and synergies, read traits and game changers, check spell damage, and see which base items can drop.
 
 **[Open the guide](https://xenofex.github.io/diablo_the_hell_4_guide/)**
 
+The mod's official pages:
+
+- **[TH team on Patreon](https://www.patreon.com/thmod/about)** — the homepage of The Hell mods
+- **[ModDB](https://www.moddb.com/mods/diablo-the-hell-4)** — The Hell 4's page, with the download
+
 The numbers come from the public game source, version **0.774**. The live game is on the 0.87x line, so a value here can differ from the current patch. The page footer names the source files.
+
+The source is read from **[roboserg/the-hell-4-src](https://github.com/roboserg/the-hell-4-src)**, an **unofficial** GitHub repository. It is not affiliated with the TH team, the mod's authors. Its `upstream` branch republishes each source release as the team released it, and that is the branch this guide is built from.
 
 | | |
 |---|---|

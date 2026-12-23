@@ -84,8 +84,8 @@ export default function App() {
         <code>Player.cpp</code>, <code>BaseItems.cpp</code>, <code>thehell4.rc</code>) as published in{' '}
         <a href="https://github.com/roboserg/the-hell-4-src" target="_blank" rel="noopener noreferrer">
           roboserg/the-hell-4-src
-        </a>
-        , branch <code>upstream</code>.
+        </a>{' '}
+        (an unofficial repository, not affiliated with the TH team), branch <code>upstream</code>.
         <br />
         <b>Rules:</b> perk points = clvl − 1 · synergy points = clvl / 5 · 1 point per rank · no respec · per-rank values are
         absolute, not cumulative · stat requirements use base stats (no item bonuses).
