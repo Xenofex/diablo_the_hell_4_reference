@@ -55,8 +55,8 @@ In the stream's **Enhanced measurement** settings, turn off **Page changes based
     for the rank range and the latest rank at your clvl. An active class / base-class filter highlights its columns and dims
     the rest.
   Category separator rows appear in panel order. Clicking a row (or its name link) opens the detail page. Filters live in the
-  URL so they survive Back/Forward and can be shared: `#/?cls=0&cat=OFFENSIVE&only=1&clvl=19&q=crit` (`cls`: `all` |
-  `g0`..`g5` whole base class | `0`..`30` subclass; `clvl=` empty means "no level").
+  URL so they survive Back/Forward and can be shared: `#/?cls=0&cat=OFFENSIVE&only=1&clvl=40&q=crit` (`cls`: `all` |
+  `g0`..`g5` whole base class | `0`..`30` subclass; `clvl` is omitted until set — missing or empty means no level).
   The table has no inner vertical scroller: it grows to its full length and scrolls with the page. The two header rows stick
   below the top bar while scrolling, and the name column sticks to the left when the table scrolls horizontally. In the
   **Full width** layout the page itself scrolls horizontally (top bar, filter bar and footer are pinned horizontally via the

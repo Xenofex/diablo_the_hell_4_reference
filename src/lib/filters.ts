@@ -14,7 +14,8 @@ export interface ListFilters {
   sort: SortMode;
 }
 
-export const DEFAULT_CLVL = 19;
+/** Unset until the user types a level. Omitted from the URL; an empty `clvl` param means the same. */
+export const DEFAULT_CLVL: number | null = null;
 
 export function clampClvl(n: number): number {
   return Math.max(1, Math.min(150, Math.round(n)));
