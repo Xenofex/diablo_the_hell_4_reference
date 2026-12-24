@@ -486,6 +486,10 @@ table.cls-matrix.dense .cls-mname{font-size:17px}
 table.cls-matrix.dense math.fm{font-size:12px}
 table.cls-matrix.dense math.fm mtext.fm-perk{font-size:10px}
 table.cls-matrix.dense .cls-dmg-w,table.cls-matrix.dense .cls-vcond,table.cls-matrix.dense .cls-flabel{font-size:11.5px}
+table.cls-matrix.dense .cls-dmg-w,table.cls-matrix.dense .cls-vcond,table.cls-matrix.dense .cls-flabel{margin-left:-7px; margin-right:-7px; padding-left:7px; padding-right:7px}
+table.cls-matrix.dense > tbody > tr > td > .cls-dmg > .cls-dmg-line:first-child > .cls-dmg-w,
+table.cls-matrix.dense > tbody > tr > td > .cls-vit > .cls-vrow:first-child > :first-child,
+table.cls-matrix.dense > tbody > tr > td > .cls-fury > .cls-fline:first-child > .cls-flabel{margin-top:-8px}
 table.cls-matrix.dense .cls-combat,table.cls-matrix.dense .cls-gear,table.cls-matrix.dense .cls-mdesc{font-size:12px}
 .cls-mdesc{margin:0; font-size:12.5px; line-height:1.5; color:#cfc3aa}
 .cls-skillname{display:block; font-weight:700; color:#e7c680}
@@ -499,8 +503,16 @@ table.cls-statstbl tbody tr + tr th,table.cls-statstbl tbody tr + tr td{border-t
 .cls-gear{font-size:12.5px; color:#cfc3aa}
 .cls-combat{font-size:12.5px; line-height:1.5; color:#cfc3aa}
 .cls-combat b{margin-right:3px; color:#e7c680; font-weight:600}
-.cls-dmg-line + .cls-dmg-line{margin-top:7px}
-.cls-dmg-w{font:600 12px/1.35 var(--sans); color:#e7c680}
+.cls-dmg-line + .cls-dmg-line{margin-top:13px}
+.cls-dmg-w{
+  margin-left:-11px; margin-right:-11px;
+  padding:2px 11px 3px;
+  background:rgba(220,174,82,.08);
+  font:600 12px/1.35 var(--sans); color:#e7c680;
+}
+table.cls-matrix > tbody > tr > td > .cls-dmg > .cls-dmg-line:first-child > .cls-dmg-w,
+table.cls-matrix > tbody > tr > td > .cls-vit > .cls-vrow:first-child > :first-child,
+table.cls-matrix > tbody > tr > td > .cls-fury > .cls-fline:first-child > .cls-flabel{margin-top:-9px}
 .cls-dmg-c{margin-left:5px; font-weight:500; color:var(--dim)}
 .cls-dmg-c::before{content:"·"; margin-right:5px; color:var(--dim)}
 /* formulas are native MathML from src/lib/formula.tsx (no math library) */
@@ -511,16 +523,28 @@ math.fm mn{color:#e6d8ba}
 math.fm mtext.fm-perk{font-family:var(--sans); font-size:11.5px; color:#e7c680}
 math.fm mtext.fm-k{font-family:var(--sans); font-size:10.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--gold)}
 .fm-plain{font-family:var(--mono); font-size:11.5px; color:#d9cdb3}
-.cls-dmg-f{line-height:1.5; color:#d9cdb3; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin}
-.cls-vrow + .cls-vrow{margin-top:7px}
-.cls-vcond{font:600 11.5px/1.4 var(--sans); color:var(--muted)}
+.cls-dmg-f{margin-top:5px; line-height:1.5; color:#d9cdb3; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin}
+.cls-vrow + .cls-vrow{margin-top:13px}
+.cls-vcond{
+  margin-left:-11px; margin-right:-11px;
+  padding:2px 11px 3px;
+  background:rgba(220,174,82,.08);
+  font:600 11.5px/1.4 var(--sans); color:var(--muted);
+}
 .cls-vcond.def{color:#c9a45c}
+.cls-vcond + .cls-vf{margin-top:5px}
 .cls-vf{line-height:1.5; color:#d9cdb3; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin}
 .cls-classic{margin-top:8px; padding-top:6px; border-top:1px dashed rgba(77,59,37,.8)}
 .cls-classic .sp-tag{margin-bottom:5px}
 .cls-fury{font-size:12px; line-height:1.4}
-.cls-fline + .cls-fline{margin-top:6px}
-.cls-flabel{display:block; font:600 11.5px/1.35 var(--sans); color:var(--muted)}
+.cls-fline + .cls-fline{margin-top:13px}
+.cls-flabel{
+  display:block; margin-left:-11px; margin-right:-11px;
+  padding:2px 11px 3px;
+  background:rgba(220,174,82,.08);
+  font:600 11.5px/1.35 var(--sans); color:var(--muted);
+}
+.cls-flabel + .cls-fexpr{margin-top:5px}
 .cls-fexpr{display:block; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin}
 .cls-funit{font-family:"Cambria Math", "STIX Two Math", serif; font-size:13px; color:#eadfc6; margin-left:1px}
 .cls-fnote{display:block; margin-top:1px; font-size:11px; line-height:1.4; color:var(--dim)}
