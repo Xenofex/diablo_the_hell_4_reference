@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -135,6 +136,26 @@ if (fs.existsSync(webIndex)) {
   const html = fs.readFileSync(webIndex, 'utf8');
   if (!html.includes('name="description"')) fail('web index.html is missing a meta description');
   if (!fs.existsSync(path.join(web, 'robots.txt'))) fail('web build is missing robots.txt');
+  if (!html.includes('href="./llms.txt"')) fail('web index.html is missing the llms.txt link');
+  for (const name of ['llms.txt', 'QUERY.md', 'th4.sqlite']) {
+    if (!fs.existsSync(path.join(web, name))) fail(`web build is missing ${name}`);
+  }
+  if (fs.existsSync(path.join(web, 'llms.txt'))) {
+    const llms = fs.readFileSync(path.join(web, 'llms.txt'), 'utf8');
+    if (!llms.includes('th4.sqlite') || !llms.includes('QUERY.md')) fail('llms.txt does not point at the catalogue files');
+  }
+  if (fs.existsSync(path.join(web, 'th4.sqlite'))) {
+    const db = new DatabaseSync(path.join(web, 'th4.sqlite'), { readOnly: true });
+    const counts = {
+      perks: db.prepare("SELECT COUNT(*) AS n FROM entry WHERE kind = 'perk'").get().n,
+      items: db.prepare('SELECT COUNT(*) AS n FROM item').get().n,
+      shrines: db.prepare('SELECT COUNT(*) AS n FROM shrine').get().n,
+    };
+    db.close();
+    if (counts.perks !== 203) fail(`th4.sqlite perk count is ${counts.perks}, expected 203`);
+    if (counts.items !== 2895) fail(`th4.sqlite item count is ${counts.items}, expected 2895`);
+    if (counts.shrines !== 35) fail(`th4.sqlite shrine count is ${counts.shrines}, expected 35`);
+  }
   const hrefs = [...html.matchAll(/\b(?:src|href)="(\.\/[^"]+)"/g)].map(match => match[1]);
   const linked = hrefs.filter(href => href.endsWith('.js') || href.endsWith('.css'));
   if (!linked.some(href => href.endsWith('.js'))) fail('web index.html has no module script');

@@ -18,6 +18,16 @@ function webRobots(): Plugin {
   };
 }
 
+function offlineDropLlmsLink(): Plugin {
+  return {
+    name: 'th4-offline-llms-link',
+    apply: 'build',
+    transformIndexHtml(html) {
+      return html.replace(/\s*<link rel="describedby" href="\.\/llms\.txt" \/>/, '');
+    },
+  };
+}
+
 // Two production builds share this config:
 //   vite build             -> dist/index.html, one file, for offline / file://
 //   vite build --mode web  -> dist/web/, code-split modules for static hosting
@@ -27,7 +37,9 @@ export default defineConfig(({ mode }) => {
   const web = mode === 'web';
   return {
     base: './',
-    plugins: web ? [th4DataModules(), react(), webRobots()] : [th4DataModules(), react(), viteSingleFile()],
+    plugins: web
+      ? [th4DataModules(), react(), webRobots()]
+      : [th4DataModules(), react(), viteSingleFile(), offlineDropLlmsLink()],
     build: {
       target: 'es2022',
       outDir: web ? 'dist/web' : 'dist',

@@ -6,13 +6,14 @@
   "description": "The Hell 4 Reference — classes, perks, spells, traits, shrines, and items for the Diablo 1 mod",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build --mode web && node scripts/check-split.mjs",
+    "build": "tsc --noEmit && vite build && vite build --mode web && node scripts/publish-agent.mjs && node scripts/check-split.mjs",
     "build:offline": "tsc --noEmit && vite build",
-    "build:web": "tsc --noEmit && vite build --mode web",
+    "build:web": "tsc --noEmit && vite build --mode web && node scripts/publish-agent.mjs",
     "preview": "vite preview",
     "preview:web": "vite preview --mode web",
     "data": "node scripts/build-data.mjs",
     "items": "node scripts/build-items.mjs",
+    "sqlite": "node scripts/build-sqlite.mjs",
     "check-items": "node scripts/check-drops.mjs",
     "test": "playwright test"
   },

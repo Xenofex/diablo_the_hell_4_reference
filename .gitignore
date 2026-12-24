@@ -1,5 +1,6 @@
 node_modules/
 dist/
+data/
 th4-src/
 *.local
 .DS_Store

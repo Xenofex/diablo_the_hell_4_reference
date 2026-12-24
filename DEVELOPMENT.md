@@ -21,13 +21,13 @@ pnpm test          # Playwright tests in the installed Google Chrome
 `pnpm build` writes two bundles from the same source:
 
 - `dist/index.html` — one self-contained file. `vite-plugin-singlefile` inlines every JS module and the CSS, and the app uses hash routing, so this file can be double-clicked (`file://`) or dropped anywhere. No server needed.
-- `dist/web/` — the same app as separate modules, for publishing. The first response is the shell (top bar, styles, class list). Opening a section then loads that section's catalogue: perks and synergies for the home page, and spells, traits, classes, game changers, or the item database only when that section is opened. GitHub Pages publishes this directory. Hash routing is unchanged, so the host does not need a SPA fallback. Link previews read the title and description in that `index.html`, because every hash route is the same document. The web build also includes `robots.txt` and is the only one that loads Google Analytics. There is no sitemap: that file needs the public origin.
+- `dist/web/` — the same app as separate modules, for publishing. The first response is the shell (top bar, styles, class list). Opening a section then loads that section's catalogue: perks and synergies for the home page, and spells, traits, classes, game changers, or the item database only when that section is opened. GitHub Pages publishes this directory. Hash routing is unchanged, so the host does not need a SPA fallback. Link previews read the title and description in that `index.html`, because every hash route is the same document. The web build also includes `robots.txt` and is the only one that loads Google Analytics. There is no sitemap: that file needs the public origin. After the web bundle, `scripts/publish-agent.mjs` writes `th4.sqlite`, `QUERY.md`, and `llms.txt` into `dist/web/` so an agent can download the catalogue and query it locally.
 
 `pnpm build:offline` and `pnpm build:web` build one of the two. The offline build empties `dist/` first, so run `pnpm build` when you want both.
 
 ## Publishing (GitHub Pages)
 
-Pushes to `main` run [`.github/workflows/pages.yml`](.github/workflows/pages.yml). The workflow installs with pnpm, runs `pnpm build` (both bundles, plus `scripts/check-split.mjs`), and deploys `dist/web` with the GitHub Pages actions. The repository Pages source is **GitHub Actions**. There is no `gh-pages` branch.
+Pushes to `main` run [`.github/workflows/pages.yml`](.github/workflows/pages.yml). The workflow installs with pnpm, runs `pnpm build` (both bundles, the agent catalogue, plus `scripts/check-split.mjs`), and deploys `dist/web` with the GitHub Pages actions. The repository Pages source is **GitHub Actions**. There is no `gh-pages` branch. Agents start at [`llms.txt`](https://xenofex.github.io/diablo_the_hell_4_reference/llms.txt).
 
 Site: https://xenofex.github.io/diablo_the_hell_4_reference/
 
