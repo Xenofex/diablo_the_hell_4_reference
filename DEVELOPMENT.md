@@ -59,10 +59,9 @@ In the stream's **Enhanced measurement** settings, turn off **Page changes based
   URL so they survive Back/Forward and can be shared: `#/?cls=0&cat=OFFENSIVE&only=1&clvl=40&q=crit` (`cls`: `all` |
   `g0`..`g5` whole base class | `0`..`30` subclass; `clvl` is omitted until set — missing or empty means no level).
   The table has no inner vertical scroller: it grows to its full length and scrolls with the page. The two header rows stick
-  below the top bar while scrolling, and the name column sticks to the left when the table scrolls horizontally. In the
-  **Full width** layout the page itself scrolls horizontally (top bar, filter bar and footer are pinned horizontally via the
-  `--sx` CSS variable); in the centred 1240px layout the table area scrolls horizontally inside a sticky-header shell and the
-  page stays within the viewport. Page scroll position (vertical and horizontal) is remembered per history entry.
+  below the top bar while scrolling, and the name column sticks to the left when the table scrolls horizontally. The table
+  area scrolls horizontally inside a sticky-header shell and the page stays within the viewport. Page scroll position is
+  remembered per history entry.
 - **Detail** (`#/perk/:id`, `#/synergy/:id`) — description and the per-rank table (`Rank | Clvl | Classes | Requires | Effect`).
   The `Requires` column carries each rank's prerequisites: prerequisite perk names are clickable links followed by the minimum
   level they must have (`Slayer ≥ 6` = at least 6 points in Slayer; hover text spells it out, e.g. "requires Slayer at least
@@ -92,8 +91,8 @@ In the stream's **Enhanced measurement** settings, turn off **Page changes based
   only, Warlock cannot learn Holy) shows `—`. Computed at runtime in `src/lib/reference.ts` from the formula lines and perk
   ranks in `perks.json`; hovering a value shows its inputs (MAG, slvl, bonus, min–max), and a collapsible block under the page
   rules lists the per-class, per-level stats and perks.
-  The table has no inner vertical scroller (like the Perks & Synergies matrix) and its header sticks below the top bar; in the
-  centred layout the table area scrolls horizontally with the Spell column stuck to the left, while the page stays within the viewport.
+  The table has no inner vertical scroller (like the Perks & Synergies matrix) and its header sticks below the top bar; the
+  table area scrolls horizontally with the Spell column stuck to the left, while the page stays within the viewport.
 - **Classes** (`#/classes`, `?c=0..5`) — the six base classes as tabs (Warrior, Archer, Mage, Monk, Rogue, Savage). Subclasses of
   a base class are compared in **one matrix table per group** (base class highlighted, then the subclasses in order). In the
   **Full width** layout every subclass of the group sits in a single row — all 8 Savage subclasses together (tables with more
@@ -141,7 +140,7 @@ In the stream's **Enhanced measurement** settings, turn off **Page changes based
     Bow, Staff, Knife, Mallet, Claw, Pistol, Trap, Flask · Armor — Helm, Body armor (light / mid / heavy), Shield, Gloves,
     Boots, Belt · Jewelry — Ring, Amulet · Other — potions / books / relics & misc, Gold; only types that exist in the
     data and, with a class filter set, only types that class can use are offered), itemLevel min/max, sort, droppable-only.
-    The table is paginated (150 rows per page, top and bottom pager); in the centred layout it scrolls horizontally inside the
+    The table is paginated (150 rows per page, top and bottom pager); it scrolls horizontally inside the
     table area with a sticky header, like the Perks & Synergies matrix.
     Each row shows stats, requirements, classes, price and a static **Sources** pill strip (`Mob`, `Boss`, `Chest`,
     `Q.Chest`, `G.Basic`, `G.Prem`, `Wirt`; bright = the base can come from that source in principle in TH4 — base-level
@@ -170,9 +169,11 @@ In the stream's **Enhanced measurement** settings, turn off **Page changes based
   `<details>` blocks.
 - **Layout**: the app fills the viewport width by default (no max-width cap, so the wide table uses the whole screen). The
   **Full width** toggle in the top bar switches to a centred 1240px column and back; the choice is saved in `localStorage`
-  (`th4-width`: `full` | `fixed`, default `full`). In the centred layout, the wide tables (Perks & Synergies, Items, Spells)
-  automatically break out to the full viewport width when it is wide enough to fit the whole table without horizontal scrolling;
-  windows only slightly wider than the 1240px column keep the centred, internally scrolling table.
+  (`th4-width`: `full` | `fixed`, default `full`). Wide tables (Perks & Synergies, Items, Spells) scroll horizontally inside
+  their own area; the page itself only scrolls vertically, and the top bar stays pinned with `position: sticky`. In the
+  centred layout those tables automatically break out to the full viewport width when it is wide enough to fit the whole
+  table without horizontal scrolling; windows only slightly wider than the 1240px column keep the centred, internally
+  scrolling table.
 
 Rules encoded in the data: perk points = `clvl − 1`, synergy points = `clvl / 5`, 1 point per rank, no respec, per-rank values
 are absolute, stat requirements are base stats.

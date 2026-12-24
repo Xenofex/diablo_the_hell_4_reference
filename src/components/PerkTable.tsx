@@ -641,23 +641,9 @@ export default function PerkTable({ items, cf, clvl, ctxQuery, sort }: Props) {
     </tbody>
   );
 
-  if (fullWidth) {
-    return (
-      <>
-        <div className="matrix-wrap">
-          <table className={tableClass} onMouseOver={onMouseOver} onMouseOut={onMouseOut}>
-            {head}
-            {body}
-          </table>
-        </div>
-        {tipNode}
-      </>
-    );
-  }
-
-  // Centred layout: the table area scrolls horizontally, not the page. The header is a
-  // separate sticky, clipped table whose scrollLeft is mirrored from the body wrapper.
-  // Vertical scrolling stays on the window, same as the full-width layout.
+  // The table area scrolls horizontally; the page only scrolls vertically.
+  // The header is a separate sticky, clipped table whose scrollLeft is mirrored
+  // from the body wrapper.
   return (
     <>
       <div className={'matrix-shell' + (autoWide ? ' auto-wide' : '')} style={wideStyle}>

@@ -48,37 +48,6 @@ export default function App() {
   const navType = useNavigationType();
   useScrollRestoration(location.key, navType);
 
-  // The wide table can make the page scroll horizontally. Expose the horizontal
-  // scroll offset as --sx so the top bar / controls / footer (which are only as
-  // wide as the viewport) can translate along and stay pinned to the viewport.
-  useEffect(() => {
-    let raf = 0;
-    // `--sx` defaults to 0. Reading scrollX in this effect forces a layout,
-    // because the effect runs while the commit's layout is still dirty.
-    // Read it on the next frame, after the browser has laid the page out.
-    let applied = '0px';
-    const update = () => {
-      raf = 0;
-      const next = window.scrollX + 'px';
-      if (next === applied) return;
-      applied = next;
-      document.documentElement.style.setProperty('--sx', next);
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    // After paint, so a restored horizontal scroll is picked up without reading
-    // geometry in the commit.
-    raf = requestAnimationFrame(update);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
   return (
     <>
       <TopBar />

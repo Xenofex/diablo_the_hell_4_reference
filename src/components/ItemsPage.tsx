@@ -222,9 +222,8 @@ export default function ItemsPage() {
 
   const { autoWide, style: wideStyle } = useAutoFullWidth(!fullWidth, bodyTableRef, `${spKey}|${effPage}`, 'max-content', ITEMS_TABLE_MAX_W);
 
-  // Centred layout: the item table is split into a sticky header table and a horizontally
-  // scrolling body table. Mirror the body column widths onto the header.
-  const colWidths = useColumnWidths(!fullWidth && rows.length > 0, bodyTableRef, `${effPage}:${shown[0]?.item.id ?? ''}`);
+  // Split header/body: mirror the body column widths onto the sticky header.
+  const colWidths = useColumnWidths(rows.length > 0, bodyTableRef, `${effPage}:${shown[0]?.item.id ?? ''}`);
 
   const headWidth = colWidths ? colWidths.reduce((a, b) => a + b, 0) : null;
   const itemHead = (
@@ -424,37 +423,28 @@ export default function ItemsPage() {
         ) : (
           <>
             <ItemsPager page={effPage} totalPages={totalPages} onPage={goToPage} />
-            {fullWidth ? (
-              <div className="table-wrap items-wrap">
-                <table className="items">
+            <div className={'items-shell' + (autoWide ? ' auto-wide' : '')} style={wideStyle}>
+              <div className="items-head" ref={headRef}>
+                <table
+                  className={'items items-head-tbl' + (colWidths ? ' synced' : '')}
+                  style={headWidth != null ? { width: headWidth } : undefined}
+                >
+                  {colWidths && (
+                    <colgroup>
+                      {colWidths.map((w, i) => (
+                        <col key={i} style={{ width: w }} />
+                      ))}
+                    </colgroup>
+                  )}
                   {itemHead}
+                </table>
+              </div>
+              <div className="table-wrap items-wrap items-scroll" ref={bodyRef} onScroll={onBodyScroll}>
+                <table className="items" ref={bodyTableRef}>
                   {itemBody}
                 </table>
               </div>
-            ) : (
-              <div className={'items-shell' + (autoWide ? ' auto-wide' : '')} style={wideStyle}>
-                <div className="items-head" ref={headRef}>
-                  <table
-                    className={'items items-head-tbl' + (colWidths ? ' synced' : '')}
-                    style={headWidth != null ? { width: headWidth } : undefined}
-                  >
-                    {colWidths && (
-                      <colgroup>
-                        {colWidths.map((w, i) => (
-                          <col key={i} style={{ width: w }} />
-                        ))}
-                      </colgroup>
-                    )}
-                    {itemHead}
-                  </table>
-                </div>
-                <div className="table-wrap items-wrap items-scroll" ref={bodyRef} onScroll={onBodyScroll}>
-                  <table className="items" ref={bodyTableRef}>
-                    {itemBody}
-                  </table>
-                </div>
-              </div>
-            )}
+            </div>
             <ItemsPager page={effPage} totalPages={totalPages} onPage={goToPage} />
             <div className="src-legend">
               <b>Sources:</b>{' '}

@@ -243,8 +243,8 @@ export default function SpellsPage() {
 
   const { autoWide, style: wideStyle } = useAutoFullWidth(!fullWidth, bodyTableRef, list, 'min-content');
 
-  // Centred layout: sticky header table + horizontally scrolling body table; mirror body column widths.
-  const colWidths = useColumnWidths(!fullWidth && list.length > 0, bodyTableRef, list);
+  // Split header/body: mirror the body column widths onto the sticky header.
+  const colWidths = useColumnWidths(list.length > 0, bodyTableRef, list);
 
   const headWidth = colWidths ? colWidths.reduce((a, b) => a + b, 0) : null;
   const spellHead = (
@@ -606,37 +606,28 @@ export default function SpellsPage() {
             ))}
           </select>
         </div>
-        {fullWidth ? (
-          <div className="table-wrap spells-wrap">
-            <table className="spells">
+        <div className={'spells-shell' + (autoWide ? ' auto-wide' : '')} style={wideStyle}>
+          <div className="spells-head" ref={headRef}>
+            <table
+              className={'spells spells-head-tbl' + (colWidths ? ' synced' : '')}
+              style={headWidth != null ? { width: headWidth } : undefined}
+            >
+              {colWidths && (
+                <colgroup>
+                  {colWidths.map((w, i) => (
+                    <col key={i} style={{ width: w }} />
+                  ))}
+                </colgroup>
+              )}
               {spellHead}
+            </table>
+          </div>
+          <div className="table-wrap spells-wrap spells-scroll" ref={bodyRef} onScroll={onBodyScroll}>
+            <table className="spells" ref={bodyTableRef}>
               {spellBody}
             </table>
           </div>
-        ) : (
-          <div className={'spells-shell' + (autoWide ? ' auto-wide' : '')} style={wideStyle}>
-            <div className="spells-head" ref={headRef}>
-              <table
-                className={'spells spells-head-tbl' + (colWidths ? ' synced' : '')}
-                style={headWidth != null ? { width: headWidth } : undefined}
-              >
-                {colWidths && (
-                  <colgroup>
-                    {colWidths.map((w, i) => (
-                      <col key={i} style={{ width: w }} />
-                    ))}
-                  </colgroup>
-                )}
-                {spellHead}
-              </table>
-            </div>
-            <div className="table-wrap spells-wrap spells-scroll" ref={bodyRef} onScroll={onBodyScroll}>
-              <table className="spells" ref={bodyTableRef}>
-                {spellBody}
-              </table>
-            </div>
-          </div>
-        )}
+        </div>
       </div>
     </main>
   );

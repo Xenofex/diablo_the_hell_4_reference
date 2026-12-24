@@ -19,7 +19,7 @@ export function onWindowScrollRestored(listener: () => void): () => void {
 }
 
 /**
- * Remembers the page scroll position (horizontal + vertical) per history entry
+ * Remembers the page scroll position per history entry
  * (React Router `location.key`), so going Back from a detail page returns to the
  * same spot in the long browse table.
  * REPLACE navigations (filter changes, typing) keep the current scroll position.
