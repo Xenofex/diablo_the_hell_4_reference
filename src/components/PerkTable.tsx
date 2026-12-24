@@ -32,6 +32,23 @@ const GROUP_LABEL: Record<string, string> = {
 
 const GROUP_START = new Set(GROUPS.map(g => g.members[0]));
 const COL_COUNT = 2 + RANK_COLS + 1 + CLASSES.length;
+/** Soft hyphens so landscape headers can wrap long class names in a narrow column. */
+const CLASS_WRAP: Record<string, string> = {
+  Inquisitor: 'Inquis\u00ADitor',
+  Guardian: 'Guard\u00ADian',
+  Sharpshooter: 'Sharp\u00ADshooter',
+  Elementalist: 'Element\u00ADalist',
+  Demonologist: 'Demon\u00ADologist',
+  Necromancer: 'Necro\u00ADmancer',
+  Beastmaster: 'Beast\u00ADmaster',
+  Assassin: 'Assas\u00ADsin',
+  Gladiatrix: 'Gladia\u00ADtrix',
+  Bombardier: 'Bombard\u00ADier',
+  Berserker: 'Berserk\u00ADer',
+  Executioner: 'Execu\u00ADtioner',
+  Murmillo: 'Mur\u00ADmillo',
+  Dimachaerus: 'Dima\u00ADchaerus',
+};
 
 interface Props {
   items: Entry[];
@@ -443,7 +460,7 @@ const MatrixHead = memo(function MatrixHead({ cf }: { cf: ClassFilter }) {
             data-tip="cls-name"
             data-ci={ci}
           >
-            <span className="rot">{c}</span>
+            <span className="rot">{CLASS_WRAP[c] ?? c}</span>
           </th>
         ))}
       </tr>

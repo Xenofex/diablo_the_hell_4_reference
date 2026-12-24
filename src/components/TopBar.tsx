@@ -41,6 +41,18 @@ export default function TopBar() {
     }
   }, [fullWidth]);
 
+  // Landscape phones: compact the sticky nav once the page has left the top.
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => root.classList.toggle('nav-compact', window.scrollY > 4);
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', sync);
+      root.classList.remove('nav-compact');
+    };
+  }, []);
+
   return (
     <header className="topbar">
       <div className="wrap topbar-inner">

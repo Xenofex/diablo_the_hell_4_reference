@@ -85,7 +85,12 @@ code,.pid{font-family:var(--mono); font-size:12px; color:var(--muted); backgroun
 /* centred layout: sticky separate header + horizontally scrolling body inside the table area */
 .matrix-shell{width:100%; margin-bottom:24px; border:1px solid transparent; border-radius:10px; background:var(--panel)}
 .matrix-head{position:sticky; top:var(--topbar-h); z-index:15; overflow-x:hidden; border-radius:10px 10px 0 0; background:#1d1712; box-shadow:0 6px 10px -8px rgba(0,0,0,.7); scrollbar-width:none}
-.matrix-head table.matrix thead th{top:auto}
+/* Thead cells are sticky for the full-width page scroll. Inside the centred
+   header block that offset is relative to the header itself, which shoved the
+   short group labels down into the class-name row. */
+.matrix-head table.matrix thead th,
+.matrix-head table.matrix thead tr.h1 th,
+.matrix-head table.matrix thead tr.h2 th{top:auto}
 .matrix-shell .matrix-wrap.matrix-scroll{width:100%; min-width:0; margin-bottom:0; border:0; border-radius:0 0 9px 9px; overflow-x:auto; scrollbar-color:#4d3b25 #14110d}
 table.matrix{border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; font-size:13px}
 table.matrix th,table.matrix td{padding:0}
@@ -323,11 +328,22 @@ html:not(.route-ready) .foot{display:none}
 }
 @media (max-width:640px){
   .brand-text small{display:none}
-  .brand-text strong{font-size:16px}
+  .brand-text strong{font-size:14px}
   .nav a{padding:6px 9px; font-size:13px}
   .width-toggle .wt-label{display:none}
-  .detail-head h2{font-size:25px}
+  .detail-head h2{font-size:22px}
+  .cls-title{font-size:22px}
   .controls-inner{padding:10px 0}
+  /* High-DPI phone screens can read smaller titles; shorter header labels
+     also let the matrix header give more room to the rows. */
+  table.matrix thead th.col-name,table.matrix thead th.col-desc{font-size:9.5px}
+  table.matrix thead tr.h2 th{height:78px; padding:3px 0 5px}
+  table.matrix thead th.col-cls{font-size:9px}
+  table.matrix thead th.col-rk{font-size:9px}
+  table.matrix a.nm{font-size:13px}
+  table.matrix .nm-meta{font-size:10.5px}
+  table.matrix td.col-desc{font-size:11px}
+  table.items a.nm,table.spells .sp-title{font-size:13px}
 }
 
 /* ---------- React app additions ---------- */
@@ -733,4 +749,66 @@ table.rule-tbl td .dim{color:var(--dim)}
 @media (max-width:760px){
   /* keep the top bar on one line on phones — Drop Rules stays reachable from the Items page and the footer */
   .item-facts{grid-template-columns:1fr; gap:10px 0}
+}
+/* Phones: a sticky first column covers most of a wide table. Let it scroll away
+   with the rest of the row. Header cells keep position:sticky so they still pin
+   vertically; only the horizontal pin is dropped. */
+@media (max-width:640px){
+  table.matrix thead th.col-name{left:auto}
+  table.matrix td.col-name{position:static}
+  table.matrix tr.sep .sep-label{position:static}
+  table.spells thead th:first-child{left:auto; box-shadow:none}
+  table.spells td.sp-name{position:static; box-shadow:none}
+  table.items thead th:first-child{left:auto; box-shadow:none}
+  table.items td.it-name{position:static; box-shadow:none}
+  table.cls-matrix > thead > tr > th:first-child,
+  table.cls-matrix > tbody > tr > th{position:static}
+}
+/* Landscape phones are wide enough for the 1040px wrap, but short enough that a
+   two-row top bar plus the tall matrix header leave almost no room for rows. */
+@media (orientation:landscape) and (max-height:500px){
+  :root{--topbar-h:44px}
+  .topbar-inner{height:44px; flex-wrap:nowrap; align-items:center; gap:8px}
+  .brand{gap:0}
+  .brand-text{display:none}
+  .brand-mark{width:32px; height:32px}
+  .top-right{flex:1 1 auto; min-width:0; overflow-x:auto; justify-content:flex-end; scrollbar-width:thin}
+  .nav{gap:2px}
+  .nav a{padding:4px 6px; font-size:11.5px}
+  .width-toggle{padding:5px 8px}
+  .width-toggle .wt-label{display:none}
+  .controls-inner{padding:6px 0; gap:6px 8px}
+  .search-wrap{flex:1 1 180px; min-width:140px}
+  .field{flex-direction:row; align-items:center; gap:6px}
+  .list-meta{padding:6px 0}
+  .hint{display:none}
+  .detail-head h2{font-size:20px}
+  .cls-title{font-size:20px}
+  /* Horizontal class names keep the header short. Long names wrap at a soft
+     hyphen so the columns can stay close to the old checkmark width. */
+  .matrix-wrap,.matrix-shell{--cls-w:40px}
+  table.matrix thead th.col-name,table.matrix thead th.col-desc{font-size:9px; vertical-align:middle}
+  table.matrix thead tr.h1 th{height:22px; padding-top:4px; vertical-align:top}
+  table.matrix thead tr.h2 th{top:calc(var(--topbar-h) + 22px); height:30px; padding:2px 1px; vertical-align:middle}
+  table.matrix thead th.grp-more{padding-bottom:0; vertical-align:middle}
+  /* Centred layout sticks the whole header block; cell-level top offsets would
+     shove the short group labels down into the rank row. */
+  .matrix-head table.matrix thead tr.h1 th,
+  .matrix-head table.matrix thead th.grp-more{top:auto}
+  table.matrix thead th.col-cls{font-size:8px; letter-spacing:0; line-height:1.1}
+  table.matrix thead th.col-cls .rot{
+    writing-mode:horizontal-tb; transform:none; white-space:normal;
+    line-height:1.1; max-width:100%;
+  }
+  table.matrix thead th.col-rk{font-size:9px}
+  table.matrix a.nm{font-size:12.5px}
+  table.matrix .nm-meta{font-size:10px}
+  table.matrix td.col-desc{font-size:11px}
+  table.matrix td.col-name,table.matrix td.col-desc{padding-top:4px; padding-bottom:4px}
+  table.items a.nm,table.spells .sp-title{font-size:12.5px}
+  html.nav-compact{--topbar-h:30px}
+  html.nav-compact .topbar-inner{height:30px}
+  html.nav-compact .brand-mark{width:22px; height:22px; font-size:9px; border-radius:6px}
+  html.nav-compact .nav a{padding:2px 5px; font-size:10.5px}
+  html.nav-compact .width-toggle{padding:3px 6px}
 }
