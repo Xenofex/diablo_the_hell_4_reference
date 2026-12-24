@@ -72,6 +72,8 @@ Filters are stored in the address. Set a class, a level, or a search, then copy 
 
 **Full width** in the top bar uses the whole window. Turn it off for a centred column. This browser remembers the choice.
 
+**Chatbot** in the top bar copies a one-line instruction you can paste into a chatbot. The same panel can copy or download [`SKILL.md`](SKILL.md) if you want to add this catalogue as a skill.
+
 ## How the highlight works
 
 On the perk table, the highlighted rank is the latest one **Your clvl** unlocks for the selected class. The highlight checks character level and, when a single class is selected, that class. Prerequisites, base-stat minimums, and trait rules are written on the detail page. They do not change the highlight.

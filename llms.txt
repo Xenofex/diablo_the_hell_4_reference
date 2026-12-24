@@ -1,0 +1,21 @@
+# The Hell 4 Reference
+
+> Diablo: The Hell 4 is a Diablo 1 action RPG mod: fight monsters, collect loot, and equip gear. This site publishes a SQLite catalogue generated from the public v0.774 source. The live game is on the 0.87x line, so a value here can differ from the current patch.
+
+Base URL: https://xenofex.github.io/diablo_the_hell_4_reference/
+
+Point an agent at this file. Download the SQLite catalogue and query it locally. Read droprules.html for loot, chest, shop, and Magic Find rules. That file is static HTML generated from the Drop Rules page. The interactive app uses hash routes and needs JavaScript.
+
+The catalogue stores classes, perks, synergies, traits, game changers, spells, shrines, base items, affixes, uniques, and monsters. It does not compute drop simulation, unique effects, or DPS.
+
+## Catalogue
+
+- [th4.sqlite](th4.sqlite): Read-only SQLite database of the v0.774 catalogues
+- [QUERY.md](QUERY.md): How to download the database, open it, and query the schema
+- [droprules.html](droprules.html): Static Drop Rules page, including the formula sections
+- [SKILL.md](SKILL.md): Optional agent skill that starts from this file
+
+## Site
+
+- [Drop rules](https://xenofex.github.io/diablo_the_hell_4_reference/#/items/drop-rules): Interactive Drop Rules page
+- [Reference app](https://xenofex.github.io/diablo_the_hell_4_reference/): Human-facing tables and filters

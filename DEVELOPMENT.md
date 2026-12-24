@@ -21,7 +21,7 @@ pnpm test          # Playwright tests in the installed Google Chrome
 `pnpm build` writes two bundles from the same source:
 
 - `dist/index.html` — one self-contained file. `vite-plugin-singlefile` inlines every JS module and the CSS, and the app uses hash routing, so this file can be double-clicked (`file://`) or dropped anywhere. No server needed.
-- `dist/web/` — the same app as separate modules, for publishing. The first response is the shell (top bar, styles, class list). Opening a section then loads that section's catalogue: perks and synergies for the home page, and spells, traits, classes, game changers, or the item database only when that section is opened. GitHub Pages publishes this directory. Hash routing is unchanged, so the host does not need a SPA fallback. Link previews read the title and description in that `index.html`, because every hash route is the same document. The web build also includes `robots.txt` and is the only one that loads Google Analytics. There is no sitemap: that file needs the public origin. After the web bundle, `scripts/publish-agent.mjs` writes `th4.sqlite`, `QUERY.md`, and `llms.txt` into `dist/web/` so an agent can download the catalogue and query it locally.
+- `dist/web/` — the same app as separate modules, for publishing. The first response is the shell (top bar, styles, class list). Opening a section then loads that section's catalogue: perks and synergies for the home page, and spells, traits, classes, game changers, or the item database only when that section is opened. GitHub Pages publishes this directory. Hash routing is unchanged, so the host does not need a SPA fallback. Link previews read the title and description in that `index.html`, because every hash route is the same document. The web build also includes `robots.txt` and is the only one that loads Google Analytics. There is no sitemap: that file needs the public origin. After the web bundle, `scripts/publish-agent.mjs` builds `th4.sqlite`, server-renders [`DropRulesPage.tsx`](src/components/DropRulesPage.tsx) to `droprules.html`, and copies the repo [`QUERY.md`](QUERY.md), [`llms.txt`](llms.txt), and [`SKILL.md`](SKILL.md) into `dist/web/` so an agent can download the catalogue, read the drop rules, and query locally. The **Chatbot** button in the top bar copies a one-line instruction that starts at `llms.txt`, and can also copy or download the skill.
 
 `pnpm build:offline` and `pnpm build:web` build one of the two. The offline build empties `dist/` first, so run `pnpm build` when you want both.
 
@@ -326,8 +326,9 @@ src/
     useFullWidth.ts         reacts to the top bar's Full width toggle (body.full-width)
     useScrollSync.ts        mirrors horizontal scroll from a split table body to its sticky header
     useScrollRestoration.ts per-history-entry window scroll memory
+    agentShare.ts           chatbot one-liner, SKILL.md text, clipboard and download helpers
   components/
-    TopBar.tsx  FilterBar.tsx  PerksSynergiesPage.tsx  PerkTable.tsx  Pills.tsx
+    TopBar.tsx  AgentShare.tsx  FilterBar.tsx  PerksSynergiesPage.tsx  PerkTable.tsx  Pills.tsx
     DetailPage.tsx  RanksTable.tsx  ReqLinks.tsx  TraitsPage.tsx  GameChangersPage.tsx  SpellsPage.tsx  ClassesPage.tsx  ShrinesPage.tsx  Term.tsx  NotFoundPage.tsx
     ItemsPage.tsx  ItemDetailPage.tsx  DropRulesPage.tsx  InfoTip.tsx (shared portal HTML tooltip)
   App.tsx                   routes + footer

@@ -6,6 +6,30 @@ test('perks table lists Gain Strength', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Gain Strength', exact: true })).toBeVisible();
 });
 
+test('chatbot button copies the one-liner and the skill', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/#/');
+  await page.getByRole('button', { name: 'Copy chatbot instructions' }).click();
+  const panel = page.getByRole('dialog', { name: 'Share with a chatbot' });
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText(/start at https:\/\/xenofex\.github\.io\/diablo_the_hell_4_reference\/llms\.txt/)).toBeVisible();
+
+  await panel.getByRole('button', { name: 'Copy for chatbot' }).click();
+  await expect(panel.getByRole('button', { name: 'Copied' })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe(
+      'For The Hell 4 questions, start at https://xenofex.github.io/diablo_the_hell_4_reference/llms.txt and follow the files it lists.',
+    );
+
+  await panel.getByRole('button', { name: 'Copy skill' }).click();
+  await expect(panel.getByRole('button', { name: 'Copied' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('name: th4-reference');
+
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+});
+
 test('full-width toggle changes the layout', async ({ page }) => {
   await page.goto('/#/');
   const toggle = page.getByRole('button', { name: 'Full width' });

@@ -43,12 +43,37 @@ code,.pid{font-family:var(--mono); font-size:12px; color:var(--muted); backgroun
 .nav a:hover{color:var(--text); background:var(--panel)}
 .nav a.on{color:var(--gold2); border-color:var(--line2); background:var(--panel2)}
 .top-right{display:flex; align-items:center; gap:10px; min-width:0}
+.top-actions{display:flex; align-items:center; gap:10px; flex:none}
 .width-toggle{display:inline-flex; align-items:center; gap:7px; padding:6px 11px; border-radius:8px; border:1px solid var(--line2); background:var(--panel); color:var(--muted); font:600 12.5px var(--sans); cursor:pointer; white-space:nowrap}
 .width-toggle:hover{color:var(--text); border-color:#7a5e2f}
 .width-toggle .wt-box{width:12px; height:12px; border-radius:3px; border:1px solid var(--line2); background:transparent; display:inline-block; position:relative; flex:none}
 .width-toggle.on{color:var(--gold2); border-color:#5d4520; background:rgba(220,174,82,.08)}
 .width-toggle.on .wt-box{background:var(--gold); border-color:var(--gold)}
 .width-toggle.on .wt-box::after{content:""; position:absolute; left:2.5px; top:-1px; width:4px; height:8px; border:solid #1b1308; border-width:0 2px 2px 0; transform:rotate(40deg)}
+.chatbot-toggle{display:inline-flex; align-items:center; gap:7px; padding:6px 11px; border-radius:8px; border:1px solid var(--line2); background:var(--panel); color:var(--muted); font:600 12.5px var(--sans); cursor:pointer; white-space:nowrap}
+.chatbot-toggle:hover{color:var(--text); border-color:#7a5e2f}
+.chatbot-toggle.on{color:var(--gold2); border-color:#5d4520; background:rgba(220,174,82,.08)}
+.chatbot-toggle .cb-mark{width:11px; height:13px; border:1px solid currentColor; border-radius:2px; display:inline-block; position:relative; flex:none; opacity:.9}
+.chatbot-toggle .cb-mark::after{content:""; position:absolute; left:2px; right:2px; top:3px; height:1px; background:currentColor; box-shadow:0 3px 0 currentColor}
+.chatbot-panel{
+  position:fixed; z-index:40; width:min(420px, calc(100vw - 24px));
+  padding:14px 14px 12px; border-radius:10px; border:1px solid var(--line2);
+  background:var(--panel); color:var(--text); box-shadow:0 12px 32px rgba(0,0,0,.45);
+}
+.chatbot-lead,.chatbot-optional{margin:0 0 8px; color:var(--muted); font-size:12.5px}
+.chatbot-optional{margin-top:12px}
+.chatbot-line{
+  margin:0 0 10px; padding:8px 10px; border-radius:8px; border:1px solid var(--line);
+  background:var(--bg2); color:var(--text); font:12.5px/1.45 var(--sans); user-select:text;
+}
+.chatbot-actions{display:flex; flex-wrap:wrap; gap:8px}
+.chatbot-actions button{
+  padding:6px 11px; border-radius:8px; border:1px solid var(--line2); background:var(--panel2);
+  color:var(--text); font:600 12.5px var(--sans); cursor:pointer;
+}
+.chatbot-actions button:hover{border-color:#7a5e2f; color:var(--gold2)}
+.chatbot-copy{background:linear-gradient(180deg,#3a2c1a,#2a2014); color:var(--gold2); border-color:#5d4520}
+.chatbot-fail{margin:10px 0 0; color:var(--orange); font-size:12.5px}
 
 /* ---------- controls ---------- */
 .controls{position:relative; z-index:10; border-bottom:1px solid var(--line); background:linear-gradient(180deg, rgba(24,20,16,.85), rgba(16,13,10,.6))}
@@ -333,11 +358,13 @@ html:not(.route-ready) .foot{display:none}
   .brand{gap:0}
   .brand-text{display:none}
   .brand-mark{width:32px; height:32px}
-  .top-right{flex:1 1 auto; min-width:0; overflow-x:auto; justify-content:flex-start; scrollbar-width:thin}
-  .nav{gap:2px}
+  .top-right{flex:1 1 auto; min-width:0; overflow:visible; justify-content:flex-start}
+  .nav{flex:1 1 auto; min-width:0; overflow-x:auto; gap:2px; scrollbar-width:thin}
   .nav a{padding:5px 7px; font-size:12px}
   .width-toggle{padding:5px 8px}
   .width-toggle .wt-label{display:none}
+  .chatbot-toggle{padding:5px 8px}
+  .chatbot-toggle .cb-label{display:none}
   .detail-head h2{font-size:22px}
   .cls-title{font-size:22px}
   .controls-inner{padding:8px 0; gap:6px 8px; align-items:center}
@@ -819,11 +846,13 @@ table.rule-tbl td .dim{color:var(--dim)}
   .brand{gap:0}
   .brand-text{display:none}
   .brand-mark{width:32px; height:32px}
-  .top-right{flex:1 1 auto; min-width:0; overflow-x:auto; justify-content:flex-end; scrollbar-width:thin}
-  .nav{gap:2px}
+  .top-right{flex:1 1 auto; min-width:0; overflow:visible; justify-content:flex-end}
+  .nav{flex:1 1 auto; min-width:0; overflow-x:auto; gap:2px; scrollbar-width:thin}
   .nav a{padding:4px 6px; font-size:11.5px}
   .width-toggle{padding:5px 8px}
   .width-toggle .wt-label{display:none}
+  .chatbot-toggle{padding:5px 8px}
+  .chatbot-toggle .cb-label{display:none}
   .controls-inner{padding:6px 0; gap:6px 8px}
   .search-wrap{flex:1 1 180px; min-width:140px}
   .field{flex-direction:row; align-items:center; gap:6px}
@@ -864,12 +893,13 @@ table.rule-tbl td .dim{color:var(--dim)}
   html.nav-compact .brand-mark{width:22px; height:22px; font-size:9px; border-radius:6px}
   html.nav-compact .nav a{padding:2px 5px; font-size:10.5px}
   html.nav-compact .width-toggle{padding:3px 6px}
+  html.nav-compact .chatbot-toggle{padding:3px 6px}
 }
 /* Phones: wide tables scroll inside their own wrapper, so a sideways swipe
    never pans the page. The sticky nav stays put without a horizontal offset. */
 @media (max-width:640px), (orientation:landscape) and (max-height:500px){
   html,body{overscroll-behavior-x:none}
-  .top-right,.cls-mwrap,.matrix-scroll,.items-scroll,.spells-scroll,.table-wrap,.rule-tbl-wrap{
+  .top-right,.nav,.cls-mwrap,.matrix-scroll,.items-scroll,.spells-scroll,.table-wrap,.rule-tbl-wrap{
     overscroll-behavior-x:none;
   }
 }

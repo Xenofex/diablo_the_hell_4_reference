@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { VERSION } from '../lib/classes';
 import { preloadRoute } from '../routes';
+import AgentShare from './AgentShare';
 
 const warm = (path: string) => () => preloadRoute(path);
 const warmClasses = warm('/classes');
@@ -87,16 +88,19 @@ export default function TopBar() {
               Game Changers
             </Link>
           </nav>
-          <button
-            type="button"
-            className={'width-toggle' + (fullWidth ? ' on' : '')}
-            onClick={() => setFullWidth(v => !v)}
-            aria-pressed={fullWidth}
-            title={fullWidth ? 'Layout: full width — click for centred 1240px' : 'Layout: centred 1240px — click for full width'}
-          >
-            <span className="wt-box" aria-hidden="true" />
-            <span className="wt-label">Full width</span>
-          </button>
+          <div className="top-actions">
+            <AgentShare />
+            <button
+              type="button"
+              className={'width-toggle' + (fullWidth ? ' on' : '')}
+              onClick={() => setFullWidth(v => !v)}
+              aria-pressed={fullWidth}
+              title={fullWidth ? 'Layout: full width — click for centred 1240px' : 'Layout: centred 1240px — click for full width'}
+            >
+              <span className="wt-box" aria-hidden="true" />
+              <span className="wt-label">Full width</span>
+            </button>
+          </div>
         </div>
       </div>
     </header>

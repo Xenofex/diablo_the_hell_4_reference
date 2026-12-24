@@ -28,6 +28,23 @@ function offlineDropLlmsLink(): Plugin {
   };
 }
 
+/** Vite inlines a root llms.txt as a data URI. Keep the published file URL. */
+function keepLlmsLink(): Plugin {
+  return {
+    name: 'th4-keep-llms-link',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        return html.replace(
+          /<link rel="describedby" href="[^"]+" \/>/,
+          '<link rel="describedby" href="./llms.txt" />',
+        );
+      },
+    },
+  };
+}
+
 // Two production builds share this config:
 //   vite build             -> dist/index.html, one file, for offline / file://
 //   vite build --mode web  -> dist/web/, code-split modules for static hosting
@@ -38,7 +55,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     plugins: web
-      ? [th4DataModules(), react(), webRobots()]
+      ? [th4DataModules(), react(), webRobots(), keepLlmsLink()]
       : [th4DataModules(), react(), viteSingleFile(), offlineDropLlmsLink()],
     build: {
       target: 'es2022',

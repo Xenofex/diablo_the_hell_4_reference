@@ -137,12 +137,30 @@ if (fs.existsSync(webIndex)) {
   if (!html.includes('name="description"')) fail('web index.html is missing a meta description');
   if (!fs.existsSync(path.join(web, 'robots.txt'))) fail('web build is missing robots.txt');
   if (!html.includes('href="./llms.txt"')) fail('web index.html is missing the llms.txt link');
-  for (const name of ['llms.txt', 'QUERY.md', 'th4.sqlite']) {
+  for (const name of ['llms.txt', 'QUERY.md', 'SKILL.md', 'th4.sqlite', 'droprules.html']) {
     if (!fs.existsSync(path.join(web, name))) fail(`web build is missing ${name}`);
   }
   if (fs.existsSync(path.join(web, 'llms.txt'))) {
     const llms = fs.readFileSync(path.join(web, 'llms.txt'), 'utf8');
     if (!llms.includes('th4.sqlite') || !llms.includes('QUERY.md')) fail('llms.txt does not point at the catalogue files');
+    if (!llms.includes('droprules.html')) fail('llms.txt does not point at droprules.html');
+    if (!llms.includes('SKILL.md')) fail('llms.txt does not point at SKILL.md');
+  }
+  for (const name of ['llms.txt', 'QUERY.md', 'SKILL.md']) {
+    const src = path.join(root, name);
+    const published = path.join(web, name);
+    if (!fs.existsSync(src)) fail(`${name} is missing from the repo root`);
+    else if (fs.existsSync(published) && fs.readFileSync(src, 'utf8') !== fs.readFileSync(published, 'utf8')) {
+      fail(`dist/web/${name} does not match the repo ${name}`);
+    }
+  }
+  if (fs.existsSync(path.join(web, 'droprules.html'))) {
+    const drops = fs.readFileSync(path.join(web, 'droprules.html'), 'utf8');
+    if (drops.includes('<script')) fail('droprules.html should be static HTML without scripts');
+    if (!drops.includes('BaseSTAT + floor(clvl/2) + 25')) fail('droprules.html is missing the monster stat gate');
+    if (!drops.includes('Broad Sword')) fail('droprules.html is missing the worked example');
+    if (!drops.includes('Magic Find')) fail('droprules.html is missing Magic Find');
+    if (!drops.includes('id="kill"') || !drops.includes('id="not-modelled"')) fail('droprules.html is missing Drop Rules sections');
   }
   if (fs.existsSync(path.join(web, 'th4.sqlite'))) {
     const db = new DatabaseSync(path.join(web, 'th4.sqlite'), { readOnly: true });
