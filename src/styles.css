@@ -327,22 +327,45 @@ html:not(.route-ready) .foot{display:none}
   .top-right{flex:1 0 100%; overflow-x:auto; scrollbar-width:thin}
 }
 @media (max-width:640px){
-  .brand-text small{display:none}
-  .brand-text strong{font-size:14px}
-  .nav a{padding:6px 9px; font-size:13px}
+  :root{--topbar-h:48px}
+  .topbar-inner{height:48px; flex-wrap:nowrap; align-items:center; gap:8px}
+  .brand{gap:0}
+  .brand-text{display:none}
+  .brand-mark{width:32px; height:32px}
+  .top-right{flex:1 1 auto; min-width:0; overflow-x:auto; justify-content:flex-start; scrollbar-width:thin}
+  .nav{gap:2px}
+  .nav a{padding:5px 7px; font-size:12px}
+  .width-toggle{padding:5px 8px}
   .width-toggle .wt-label{display:none}
   .detail-head h2{font-size:22px}
   .cls-title{font-size:22px}
-  .controls-inner{padding:10px 0}
-  /* High-DPI phone screens can read smaller titles; shorter header labels
-     also let the matrix header give more room to the rows. */
-  table.matrix thead th.col-name,table.matrix thead th.col-desc{font-size:9.5px}
-  table.matrix thead tr.h2 th{height:78px; padding:3px 0 5px}
-  table.matrix thead th.col-cls{font-size:9px}
+  .controls-inner{padding:8px 0; gap:6px 8px; align-items:center}
+  .search-wrap{flex:1 1 100%; min-width:0}
+  #q{padding:7px 10px}
+  .seg button{padding:6px 10px}
+  .field{flex-direction:row; align-items:center; gap:6px}
+  .field select,.field input[type=number]{height:32px}
+  .check{height:32px}
+  .list-meta{padding:8px 0}
+  .list-meta .hint{display:none}
+  /* Name and description stay readable, but leave room for the first rank
+     columns on a 390px screen. */
+  .matrix-wrap,.matrix-shell{--name-w:132px; --desc-w:148px; --cls-w:40px}
+  table.matrix thead th.col-name,table.matrix thead th.col-desc{font-size:9px; vertical-align:middle}
+  table.matrix thead tr.h1 th{height:22px; padding-top:4px; vertical-align:top}
+  table.matrix thead tr.h2 th{top:calc(var(--topbar-h) + 22px); height:30px; padding:2px 1px; vertical-align:middle}
+  table.matrix thead th.grp-more{padding-bottom:0; vertical-align:middle}
+  table.matrix thead th.col-cls{font-size:8px; letter-spacing:0; line-height:1.1}
+  table.matrix thead th.col-cls .rot{
+    writing-mode:horizontal-tb; transform:none; white-space:normal;
+    line-height:1.1; max-width:100%;
+  }
   table.matrix thead th.col-rk{font-size:9px}
   table.matrix a.nm{font-size:13px}
   table.matrix .nm-meta{font-size:10.5px}
   table.matrix td.col-desc{font-size:11px}
+  table.matrix td.col-name,table.matrix td.col-desc{padding-top:4px; padding-bottom:4px}
+  table.matrix td.col-name{padding-left:8px; padding-right:6px}
   table.items a.nm,table.spells .sp-title{font-size:13px}
 }
 
